@@ -1,0 +1,1890 @@
+<!DOCTYPE html>
+<html lang="et">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Saad hakkama? · telefonivaade</title>
+<script data-goatcounter="https://saadhakkama.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&display=swap" rel="stylesheet">
+<style>
+/* TELEFONIVAADE: kogu mäng käib Jaagupi telefonis.
+   Lukustuskuva → sõnum või märge → vastus. Pank on alati ühe puudutuse kaugusel. */
+:root{color-scheme:light;--paper:#F6EEDF;--ink:#20201E;--brick:#C24A36;--green:#3F7D45;--sea:#2C6E8F;--sun:#E3A33B;--rule:#DCD2C0;--mute:#6E6A62;--card:#FFFAF0;--panel:#EFE6D3;--sat:1}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;color:var(--ink);font:16px/1.45 Archivo,system-ui,sans-serif;font-variant-numeric:lining-nums tabular-nums;
+  background-color:color-mix(in srgb,#E9DFCB calc(var(--sat)*100%),#E4E3E0);
+  background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%27220%27%20height%3D%27220%27%3E%3Cfilter%20id%3D%27n%27%3E%3CfeTurbulence%20type%3D%27fractalNoise%27%20baseFrequency%3D%27.85%27%20numOctaves%3D%273%27%20stitchTiles%3D%27stitch%27/%3E%3CfeColorMatrix%20values%3D%270%200%200%200%20.13%200%200%200%200%20.12%200%200%200%200%20.10%200%200%200%20.55%200%27/%3E%3C/filter%3E%3Crect%20width%3D%27100%25%27%20height%3D%27100%25%27%20filter%3D%27url%28%23n%29%27%20opacity%3D%27.38%27/%3E%3C/svg%3E");
+  transition:background-color 1.4s ease}
+button{font:inherit;color:inherit}
+a{color:var(--sea)}
+.stage{min-height:100%;display:flex;align-items:center;justify-content:center;gap:48px;padding:16px}
+.side{max-width:300px}
+.side h1{font:600 44px/1.05 Newsreader,Georgia,serif;margin:0 0 12px}
+.side p{color:var(--mute);margin:0 0 10px}
+.side .k{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--brick);text-transform:uppercase}
+@media (max-width:860px){.side{display:none}}
+
+.phone{position:relative;width:410px;height:min(844px,calc(100vh - 32px));min-height:600px;border:10px solid var(--ink);border-radius:50px;overflow:hidden;background:var(--paper);box-shadow:0 24px 60px rgba(32,32,30,.25)}
+.scr{position:absolute;inset:0;display:flex;flex-direction:column;filter:saturate(var(--sat));transition:filter 1.4s ease;background:var(--paper)}
+@media (max-width:500px){
+  .stage{padding:0;display:block}
+  .phone{width:100%;height:100vh;height:100dvh;min-height:0;border:0;border-radius:0;box-shadow:none}
+}
+
+/* mänguriba */
+.gbar{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12.5px;white-space:nowrap;background:var(--ink);color:var(--paper);padding:12px 18px 10px;flex:none}
+.gbar b{font-weight:700}
+.gbar .mn{color:var(--sun);font-weight:700}
+.gbar .mn.neg{color:#F08A78}
+.gbar .hot{color:#F08A78;font-weight:700}
+.tl{display:flex;gap:2px;padding:0 18px 8px;background:var(--ink);flex:none}
+.tl i{flex:1;height:4px;background:#4A4944;border-radius:1px}
+.tl i.past{background:color-mix(in srgb,var(--brick) calc(var(--s,40)*1%),#8C877C)}
+.tl i.now{background:var(--paper)}
+
+.body{flex:1;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.pad{padding:18px}
+
+/* lukustuskuva */
+.lock{display:flex;flex-direction:column;align-items:center;padding:28px 16px 16px;
+  background:linear-gradient(170deg,color-mix(in srgb,var(--sea) 30%,var(--paper)) 0%,var(--paper) 58%)}
+.lock .dt{font-size:15px;font-weight:600;margin:0}
+.lock .clock{font:500 84px/1 Newsreader,Georgia,serif;letter-spacing:-.02em;margin:4px 0 22px}
+.notes{width:100%;display:flex;flex-direction:column;gap:8px}
+.nt{width:100%;text-align:left;background:rgba(255,250,240,.92);border:1px solid var(--rule);border-radius:18px;padding:11px 14px;display:block;cursor:default}
+.nt .ap{display:flex;justify-content:space-between;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
+.nt .tx{display:flex;justify-content:space-between;gap:10px;margin-top:2px}
+.nt .tx .amt{font-weight:700;white-space:nowrap}
+.nt .tx .amt.neg{color:var(--brick)}.nt .tx .amt.pos{color:var(--green)}
+.nt.main{border:1.5px solid var(--ink);cursor:pointer;background:var(--card)}
+.nt.main .tx{font-weight:600}
+.nt.main .pv{font-weight:400;color:var(--mute);font-size:15px;display:block;margin-top:2px}
+.open{margin-top:auto;padding-top:18px;font-size:15px;font-weight:700;background:none;border:0;cursor:pointer;color:var(--ink);text-decoration:underline;text-underline-offset:3px;min-height:44px}
+
+/* vestlus */
+.thead{display:flex;align-items:center;gap:12px;padding:10px 14px;border-bottom:1px solid var(--rule);flex:none;background:var(--paper)}
+.av{width:40px;height:40px;border-radius:20px;display:flex;align-items:center;justify-content:center;font-weight:700;color:var(--paper);flex:none}
+.thead .nm{font-weight:700;font-size:17px;line-height:1.2}
+.thead .sb{font-size:12px;color:var(--mute)}
+.msgs{display:flex;flex-direction:column;gap:8px;padding:14px 16px 18px}
+.when{align-self:center;font-size:12px;color:var(--mute)}
+.ctx{font-size:14px;color:var(--mute);font-style:italic;margin:2px 4px}
+.ctx.ev{font-style:normal;display:flex;justify-content:space-between;gap:10px;border-bottom:1px dotted var(--rule);padding-bottom:4px}
+.bub{max-width:80%;padding:10px 14px;font-size:16px;line-height:1.4}
+.bub.in{align-self:flex-start;background:var(--card);border:1px solid var(--rule);border-radius:18px 18px 18px 4px}
+.bub.out{align-self:flex-end;background:var(--sea);color:#fff;border-radius:18px 18px 4px 18px}
+.fx{align-self:flex-end;font-size:13px;color:var(--mute);margin:-2px 4px 0;text-align:right}
+.card{background:var(--card);border:1px solid var(--rule);border-radius:16px;padding:14px 16px}
+.card .ct{font:600 21px/1.2 Newsreader,Georgia,serif;margin:0 0 6px}
+.card p{margin:0}
+.card.note{background:#FFF6D9;border-color:#E8D9A8}
+.card .lb{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);margin-bottom:4px}
+.fb{font-size:15px;margin:4px 4px 0;color:var(--ink)}
+.surprise{color:var(--brick);font-weight:700}
+.markus{margin:10px 0 0;background:var(--card);border-left:3px solid var(--brick);padding:10px 14px}
+.markus .who{font-size:11px;font-weight:700;letter-spacing:.08em;color:var(--brick);display:block}
+.markus .q{font:500 17px/1.35 Newsreader,Georgia,serif;margin-top:3px;display:block}
+.markus .src{display:block;font-size:12px;color:var(--mute);margin-top:6px}
+
+/* vastuste paneel */
+.reply{flex:none;border-top:1px solid var(--rule);background:var(--panel);padding:10px 14px 12px;display:flex;flex-direction:column;gap:8px;max-height:58%;overflow-y:auto}
+.reply .rk{font-size:12px;color:var(--mute);font-weight:600}
+.opt{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;min-height:52px;background:var(--card);border:1px solid var(--ink);border-radius:14px;padding:9px 14px;text-align:left;cursor:pointer}
+.opt:hover{background:#fff}
+.opt:focus-visible,.btn:focus-visible,.nt.main:focus-visible,.dock button:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.opt>span:first-child{flex:1}
+.opt .om{flex:none}
+.opt .ol{font-weight:700;display:block}
+.opt .os{font-size:13px;color:var(--mute);display:block}
+.opt .os .tag{color:var(--brick);font-weight:600}
+.opt .om{font-weight:700;font-size:17px;white-space:nowrap}
+.opt .om.neg{color:var(--brick)}.opt .om.pos{color:var(--green)}.opt .om.zero{color:var(--mute);font-weight:500;font-size:15px}
+.opt[aria-disabled]{opacity:.5;cursor:not-allowed;border-style:dashed}
+.lnk{background:none;border:0;padding:4px 0;font-size:14px;font-weight:600;color:var(--sea);text-decoration:underline;text-underline-offset:3px;cursor:pointer;align-self:center;min-height:36px}
+.btn{width:100%;min-height:50px;border-radius:14px;border:0;background:var(--ink);color:var(--paper);font-weight:700;font-size:16px;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--ink)}
+
+/* dokk */
+.dock{flex:none;display:flex;border-top:1px solid var(--rule);background:var(--paper)}
+.dock button{flex:1;background:none;border:0;padding:8px 0 10px;font-size:12px;font-weight:600;color:var(--mute);cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;min-height:52px}
+.dock button[aria-current]{color:var(--ink)}
+.dock svg{width:22px;height:22px}
+.dock .dot{width:7px;height:7px;border-radius:4px;background:var(--brick);display:inline-block;margin-left:3px;vertical-align:2px}
+
+/* pank */
+.bank .bh{background:var(--card);border-bottom:1px solid var(--rule);padding:18px}
+.bank .lbl{font-size:13px;color:var(--mute);font-weight:600}
+.bank .bal{font:700 44px/1.1 Archivo,system-ui,sans-serif;margin:2px 0 10px;letter-spacing:-.01em}
+.bank .bal.neg{color:var(--brick)}
+.bank .row2{display:flex;gap:10px}
+.bank .row2>div{flex:1;background:var(--paper);border-radius:12px;padding:8px 10px}
+.bank .row2 b{display:block;font-size:18px}
+.bank h3{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);margin:18px 18px 6px}
+.txl{list-style:none;margin:0;padding:0 18px}
+.txl li{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--rule);font-size:15px}
+.txl li .d{color:var(--mute);font-size:13px;display:block}
+.txl li .a{font-weight:700;white-space:nowrap}
+.txl li .a.neg{color:var(--brick)}.txl li .a.pos{color:var(--green)}
+.txl li.empty{color:var(--mute)}
+.bank .hint{margin:14px 18px 18px;font-size:13px;color:var(--mute)}
+
+/* avaleht, tutvustus, lõpp */
+.home h1,.end h1,.intro h1{font:600 40px/1.05 Newsreader,Georgia,serif;margin:6px 0 10px}
+.kick{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--brick);margin:0}
+.lede{margin:0 0 14px}
+.epi{margin:0 0 18px;font:500 18px/1.35 Newsreader,Georgia,serif}
+.epi cite{display:block;font:13px Archivo,sans-serif;color:var(--mute);font-style:normal;margin-top:4px}
+.char{display:block;width:100%;text-align:left;background:var(--card);border:1px solid var(--ink);border-radius:16px;padding:12px 14px;margin-bottom:8px;cursor:pointer}
+.char.off{border-style:dashed;opacity:.6;cursor:default}
+.char .cn{font-weight:700;font-size:17px;display:block}
+.char .cd{font-size:14px;color:var(--mute);display:block}
+.fine{font-size:12px;color:var(--mute)}
+.tbl{width:100%;border-collapse:collapse;font-size:15px;margin:0 0 12px}
+.tbl td{padding:6px 0;border-bottom:1px solid var(--rule);vertical-align:top}
+.tbl td.n{text-align:right;white-space:nowrap;font-weight:600;padding-left:10px}
+.tbl tr.tot td{font-weight:700;border-bottom:2px solid var(--ink)}
+.h2{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);margin:18px 0 6px}
+.big{font:700 52px/1 Archivo,system-ui,sans-serif;margin:8px 0 14px}
+.big.neg{color:var(--brick)}
+.cal{display:grid;grid-template-columns:repeat(10,1fr);gap:3px}
+.cal span{aspect-ratio:1;display:flex;align-items:center;justify-content:center;font-size:11px;border-radius:4px;background:#E2DACB}
+.cal span.h{background:color-mix(in srgb,var(--brick) calc(var(--s)*1%),#EFE8DA);color:var(--ink)}
+.imp{padding-left:20px;margin:0 0 10px}.imp li{margin-bottom:6px}
+.shot{width:100%;border-radius:10px;border:1px solid var(--rule);margin:8px 0}
+.stack{display:flex;flex-direction:column;gap:8px;margin-top:14px}
+
+/* mõranenud klaas */
+#crack{position:absolute;inset:0;pointer-events:none;z-index:20;opacity:.65;display:none}
+#crack.on{display:block}
+#crack svg{width:100%;height:100%;display:block}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+@keyframes rise{from{transform:translateY(8px)}to{transform:none}}
+.msgs>.bub.out,.msgs>.fx,.msgs>.fb,.msgs>.markus{animation:rise .3s ease}
+
+/* märkmete rakendus */
+.nnav{flex:none;display:flex;justify-content:space-between;align-items:center;padding:10px 14px 6px;background:#FFFEFA;color:#C98A0B;font-size:17px;font-weight:500}
+.nback{display:flex;align-items:center;gap:2px}
+.nback svg{width:22px;height:22px}
+.ndone{font-weight:700}
+.notes-app{background:#FFFEFA;padding:4px 22px 22px;font-size:17px;line-height:1.55}
+.notes-app p{margin:0 0 12px}
+.ndate{text-align:center;font-size:13px;color:#8E8A82;margin:0 0 14px!important}
+.nsur{font-size:13px;margin:0 0 2px!important;text-transform:uppercase;letter-spacing:.06em}
+.ntitle{font:700 26px/1.2 Archivo,system-ui,sans-serif;margin:0 0 10px;letter-spacing:-.01em}
+.cklist{list-style:none;margin:6px 0 14px;padding:0}
+.ck{display:flex;align-items:flex-start;gap:12px;width:100%;background:none;border:0;padding:8px 0;text-align:left;cursor:pointer;font-size:17px;line-height:1.35;min-height:44px}
+.ck svg{width:26px;height:26px;flex:none;color:#B5B0A6;margin-top:-1px}
+.ck svg .tick{opacity:0}
+.ck:hover:not([aria-disabled]) svg{color:#C98A0B}
+.ck.done svg{color:#E3A33B}.ck.done svg circle{fill:#E3A33B}.ck.done svg .tick{opacity:1}
+.ck.skip{color:#A8A39A}.ck.skip .ol{text-decoration:line-through}
+.ck.skip .om{color:#B5B0A6!important}
+.ck .ckt{flex:1}
+.ck .ol{display:block}
+.ck .os{display:block;font-size:13px;color:var(--mute);margin-top:1px}
+.ck .os .tag{color:var(--brick);font-weight:600}
+.ck .om{flex:none;font-weight:700;white-space:nowrap;font-size:16px}
+.ck .om.neg{color:var(--brick)}.ck .om.pos{color:var(--green)}
+.ck[aria-disabled]:not(.done):not(.skip){opacity:.5;cursor:not-allowed}
+.ck.done,.ck.skip{cursor:default}
+.nfx{font-size:14px;color:var(--mute)}
+.notes-app .markus{background:#FBF5E6}
+.nlnk{display:block;margin:0 auto}
+.nreply{background:#FFFEFA}
+.ck:focus-visible{outline:3px solid var(--sun);outline-offset:2px;border-radius:8px}
+.phone .body.pad{padding-top:34px}@media (max-width:500px){.phone .body.pad{padding-top:22px}}
+
+/* ühistranspordi piletipood */
+.bnav{flex:none;display:flex;justify-content:space-between;align-items:center;padding:12px 18px;background:#fff;border-bottom:1px solid #E6E6E6}
+.bwm{color:#E4472B;font-weight:700;font-size:20px;letter-spacing:-.01em}
+.bmenu{display:flex;flex-direction:column;gap:4px}.bmenu i{display:block;width:20px;height:2px;background:#E4472B}
+.busapp{background:#fff;padding:18px 16px 20px;color:#111}
+.bh1{font:300 34px/1.1 Archivo,system-ui,sans-serif;margin:0 0 14px}
+.bsteps{list-style:none;display:flex;gap:6px;margin:0 0 18px;padding:12px 0 0;border-top:1px solid #DADADA}
+.bsteps li{flex:1;font-size:12px;color:#8A8A8A;padding-top:8px;border-top:4px solid #CFCFCF;border-radius:2px}
+.bsteps li.on{color:#111;font-weight:700;border-top-color:#333}
+.bq{font-weight:700;font-size:15px;margin:0 0 10px}
+.bbox{background:#F0F0F0;border-radius:8px;padding:12px}
+.bcard{background:#fff;padding:14px 12px 16px}
+.blbl{font-size:11px;font-weight:600;letter-spacing:.06em;margin:0 0 10px;color:#222}
+.binfo{display:flex;gap:10px;background:#000;color:#fff;border-radius:6px;padding:12px;font-size:14px;line-height:1.4;margin-bottom:12px}
+.binfo svg{width:20px;height:20px;flex:none;margin-top:1px}
+.bseg{background:#EDEDED;border-radius:8px;padding:4px;display:flex;flex-direction:column;gap:4px}
+.bopt{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;background:transparent;border:0;border-radius:6px;padding:11px 12px;text-align:left;cursor:pointer;color:#444;min-height:48px}
+.bopt .ol{display:block;font-weight:600}
+.bopt .os{display:block;font-size:12.5px;color:#777;margin-top:2px}
+.bopt .os .tag{color:#E4472B;font-weight:600}
+.bopt .bp{font-weight:700;white-space:nowrap;color:#111}
+.bopt[aria-checked=true]{background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.18);color:#111}
+.bopt[aria-disabled]{opacity:.45;cursor:not-allowed}
+.bnext{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;margin:18px 0 6px;min-height:52px;border:0;border-radius:4px;background:#E4472B;color:#fff;font-weight:700;font-size:16px;letter-spacing:.02em;cursor:pointer;box-shadow:0 2px 4px rgba(0,0,0,.12)}
+.bnext svg{width:20px;height:20px}
+.bnext:disabled{background:#F2F2F2;color:#8A8A8A;cursor:default}
+.busapp .lnk{display:block;margin:0 auto}
+.bdone{font-weight:700;font-size:18px;margin:0 0 10px}
+.btbl{width:100%;border-collapse:collapse;font-size:14px;margin-bottom:8px}
+.btbl td{padding:6px 0;border-bottom:1px solid #E6E6E6}.btbl td:last-child{text-align:right;font-weight:600}
+.btbl tr.tot td{font-weight:700;border-bottom:0}
+.bfb{margin:8px 0 0;font-size:15px}
+.busapp .markus{margin-top:14px}
+.bre{background:#fff}
+.bopt:focus-visible,.bnext:focus-visible{outline:3px solid #E4472B;outline-offset:2px}
+
+/* kalender */
+.calapp{background:#131314;padding:14px 10px 18px;color:#E3E3E3}
+.gdlg{background:#1F1F1F;border-radius:26px;padding:14px 18px 18px;box-shadow:0 6px 24px rgba(0,0,0,.5)}
+.gtop{display:flex;justify-content:space-between;color:#C4C7C5;margin:0 -6px 6px}
+.gtop svg{width:22px;height:22px}
+.gtitle{font-size:24px;line-height:1.25;margin:0 0 14px 42px;padding-bottom:6px;border-bottom:2px solid #A8C7FA;color:#E3E3E3}
+.gchips{display:flex;gap:6px;margin:0 0 14px 42px}
+.gchips span{font-size:14px;font-weight:600;padding:7px 10px;border-radius:8px;color:#C4C7C5}
+.gchips span.on{background:#004A77;color:#C2E7FF}
+.grow{display:flex;gap:20px;align-items:flex-start;padding:9px 0;font-size:15px;line-height:1.4}
+.gic{width:22px;flex:none;color:#C4C7C5;display:flex}.gic svg{width:22px;height:22px}
+.gsm{font-size:12.5px;color:#9AA0A6;margin-top:1px}
+.gdesc{color:#C4C7C5}
+.gdot{display:inline-block;width:11px;height:11px;border-radius:6px;background:#7986CB;margin-left:6px;vertical-align:-1px}
+.gacts{margin-top:12px;padding-top:12px;border-top:1px solid #333}
+.gq{font-size:13px;color:#9AA0A6;margin:0 0 8px 42px}
+.gopt{display:block;width:calc(100% - 42px);margin:0 0 8px 42px;text-align:left;background:transparent;border:1px solid #8E918F;border-radius:20px;padding:9px 16px;color:#A8C7FA;cursor:pointer;min-height:44px}
+.gopt .ol{font-weight:600;display:block}
+.gopt .os{display:block;font-size:12.5px;color:#9AA0A6;margin-top:2px}
+.gopt .os .tag{color:#F2B8B5}
+.gopt:hover{background:rgba(168,199,250,.08)}
+.gopt[aria-disabled]{opacity:.45;cursor:not-allowed}
+.glnk{display:block;margin:4px 0 0 42px;background:none;border:0;color:#A8C7FA;font-weight:600;font-size:14px;cursor:pointer;padding:6px 0;text-decoration:underline;text-underline-offset:3px}
+.gpick{color:#E3E3E3;font-weight:600}
+.gfb{margin:4px 0 8px 42px;font-size:15px;color:#C4C7C5}
+.calapp .markus{background:#2A2A2C;margin:10px 0 0;border-left-color:#E0796A}
+.calapp .markus .who{color:#F2B8B5}.calapp .markus .q{color:#E3E3E3}.calapp .markus .src,.calapp .markus a{color:#9AA0A6}
+.gfoot{display:flex;justify-content:flex-end;margin-top:16px}
+.gsave{background:#A8C7FA;color:#062E6F;border:0;border-radius:22px;padding:12px 22px;font-weight:700;font-size:15px;cursor:pointer;min-height:46px}
+.gopt:focus-visible,.gsave:focus-visible{outline:3px solid #A8C7FA;outline-offset:2px}
+.bopt .bt{flex:1}.bopt .bp{flex:none}
+
+/* avakuva: lukustuskuva taustapildiga */
+.hero{position:relative;background:#16233A;color:#F6EEDF;overflow:hidden}
+.hero>svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.hero-in{position:relative;min-height:100%;display:flex;flex-direction:column;padding:44px 16px 28px;box-sizing:border-box}
+.hero .dt{text-align:center;font-size:15px;font-weight:600;color:#DCD2C0;margin:0}
+.hero .clock{text-align:center;font:500 92px/1 Newsreader,Georgia,serif;letter-spacing:-.02em;margin:2px 0 0}
+.hnotes{display:flex;flex-direction:column;gap:8px;margin-top:26px}
+.hn{background:#FFFAF0;color:var(--ink);border-radius:18px;padding:11px 14px}
+.hn .ap{display:flex;justify-content:space-between;font-size:11px;font-weight:700;letter-spacing:.06em;color:var(--mute)}
+.hn .tx{display:flex;justify-content:space-between;gap:10px;margin-top:2px;font-size:15px}
+.hn .amt{font-weight:700;white-space:nowrap}.hn .amt.pos{color:var(--green)}.hn .amt.neg{color:var(--brick)}
+.hero .more{text-align:center;font-size:13px;color:#C9CFDA;margin:2px 0 0}
+.hbottom{margin-top:auto;margin-bottom:36px;padding-top:24px;text-align:center}
+.hbottom h1{font:600 46px/1.05 Newsreader,Georgia,serif;margin:0}
+.hbottom p{margin:10px 8px 18px;font-size:15px;line-height:1.45;color:#E6DFD2}
+.hbtn{width:100%;min-height:54px;border:0;border-radius:27px;background:var(--sun);color:var(--ink);font-weight:700;font-size:17px;cursor:pointer}
+.hlink{display:block;margin:8px auto 0;background:none;border:0;color:#E6DFD2;font-size:14px;font-weight:600;text-decoration:underline;text-underline-offset:3px;cursor:pointer;min-height:40px}
+.hbtn:focus-visible,.hlink:focus-visible{outline:3px solid #F6EEDF;outline-offset:2px}
+
+/* tööpakkumiste rakendus */
+.jnav{flex:none;display:flex;justify-content:space-between;align-items:center;padding:14px 18px;background:#2C6E8F;color:#fff}
+.jwm{font-weight:700;font-size:18px}.jcnt{font-size:13px;opacity:.9}
+.jobapp{background:#EEF2F4;padding:16px 14px 22px}
+.jdate{font-size:12px;color:#5B6670;margin:0;font-weight:600;letter-spacing:.04em;text-transform:uppercase}
+.jh{font:700 26px/1.15 Archivo,system-ui,sans-serif;margin:4px 0 6px}
+.jlede{margin:0 0 14px;font-size:15px;color:#2E3439}
+.jad{background:#fff;border:1px solid #D5DDE2;border-radius:14px;padding:12px 14px;margin-bottom:10px;position:relative}
+.jad.new{border:2px solid #2C6E8F}
+.jnew{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#fff;background:#2C6E8F;border-radius:6px;padding:2px 7px;margin-bottom:6px}
+.jt{display:flex;justify-content:space-between;gap:10px}
+.jt b{display:block;font-size:17px}
+.jw{display:block;font-size:13px;color:#5B6670}
+.jpay{font-weight:700;white-space:nowrap;color:#1F4F66}
+.jd{margin:6px 0 10px;font-size:14px;color:#2E3439}
+.jbtn{min-height:44px;width:100%;border:1.5px solid #2C6E8F;background:#fff;color:#2C6E8F;border-radius:10px;font-weight:700;font-size:15px;cursor:pointer}
+.jbtn:hover{background:#2C6E8F;color:#fff}
+.jbtn:focus-visible{outline:3px solid #E3A33B;outline-offset:2px}
+.jans{border-radius:10px;padding:9px 12px;font-size:14px;background:#F3F4F5;color:#2E3439}
+.jans .jl{display:block;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#5B6670;margin-bottom:2px}
+.jans.no{background:#FBEDEA}.jans.no .jl{color:#A23A28}
+.jans.yes{background:#E7F1E7}.jans.yes .jl{color:#2F6535}
+.jans.silent{font-style:italic;color:#5B6670}
+
+.jnote{font-size:14px;color:#5B6670;text-align:center;margin:4px 0 10px}
+.jobapp .markus{margin-top:6px}
+.jre{background:#EEF2F4}
+.jad.offer{border:2px solid #3F7D45}
+.jtake{margin-top:8px;background:#3F7D45;color:#fff;border-color:#3F7D45}
+.jtake:hover{background:#2F6535}
+.jad.nojob{border:2px solid #A23A28}
+.jad.nojob .jbtn{margin-top:8px}
+.jsub{font-size:12.5px;color:#5B6670;margin:4px 0 0}
+.hgo{display:block;width:100%;text-align:left;border:0;background:var(--sun);cursor:pointer;font:inherit;color:var(--ink)}
+.hgo .ap{color:#5A4316}
+.hgo{padding:18px 18px 20px;min-height:84px;border-radius:22px}
+.hgo .tx{font-size:22px;font-weight:700;margin-top:8px;align-items:center}
+.hgo .arr{font-size:20px}
+.hgo:hover{background:#EDB152}
+.hgo:focus-visible{outline:3px solid #F6EEDF;outline-offset:2px}
+.hbottom .hlink{margin-top:4px}
+
+/* Erinevad telefonid: iPhone'i sälk ja Androidi kaamera auk ning žestiriba (viewport-fit=cover) */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+@media (max-width:500px){
+  .scr>.gbar:first-child{padding-top:calc(12px + env(safe-area-inset-top))}
+  .scr>.jnav:first-child{padding-top:calc(14px + env(safe-area-inset-top))}
+  .scr>.body.pad:first-child{padding-top:calc(22px + env(safe-area-inset-top))}
+  .hero-in{padding-top:calc(44px + env(safe-area-inset-top));padding-bottom:calc(28px + env(safe-area-inset-bottom))}
+  .dock{padding-bottom:env(safe-area-inset-bottom)}
+  .scr>.reply:last-child,.scr>.body:last-child{padding-bottom:calc(22px + env(safe-area-inset-bottom))}
+  .phone{height:100vh;height:100dvh}
+}
+/* kitsad Androidid (360 px) */
+@media (max-width:370px){
+  .gbar{font-size:11.5px;gap:6px;padding-left:12px;padding-right:12px}
+  .tl{padding-left:12px;padding-right:12px}
+  .opt,.bopt{padding-left:12px;padding-right:12px}
+  .opt .om{font-size:15px}
+  .ntitle{font-size:23px}
+  .bh1{font-size:30px}
+  .gtitle,.gchips,.gq,.gfb,.glnk{margin-left:36px}
+  .gopt{margin-left:36px;width:calc(100% - 36px)}
+}
+/* madalad ekraanid: avakuva ja lukustuskuva mahuvad ära */
+@media (max-height:740px){
+  .hero-in{padding-top:calc(24px + env(safe-area-inset-top))}
+  .hero .clock{font-size:64px}
+  .hnotes{margin-top:16px;gap:6px}
+  .hn{padding:9px 12px}
+  .hgo{min-height:72px;padding:14px 16px 16px}
+  .hbottom{margin-bottom:12px;padding-top:16px}
+  .hbottom h1{font-size:38px}
+  .lock{padding-top:16px}
+  .lock .clock{font-size:64px;margin-bottom:14px}
+}
+
+/* ===================== TELEFONI SISU NAGU PÄRIS RAKENDUSED =====================
+   Telefoni sees kasutatakse seadme enda süsteemikirja (iPhone'is Apple'i, Androidis Roboto).
+   Briefi värvid ja kirjad (Newsreader, Archivo, #F3F0E9, #B74C3F) jäävad ainult mängu raamile:
+   avakuva pealkiri, tegelase valik, tutvustus ja lõpp. Ühegi päris rakenduse logo ega nime ei kasutata. */
+:root{--sys:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;--ios-blue:#2F6FE4;--ios-gray:#E9E9EB;--sheet:#F2F2F7;--line:#E2E2E6;--txt2:#6B6B70;--f-paper:#F3F0E9;--f-ink:#20201E;--f-red:#B74C3F}
+.scr{font-family:var(--sys);background:#fff;color:#111}
+.scr .frame{font-family:Archivo,system-ui,sans-serif;background:var(--f-paper);color:var(--f-ink)}
+.scr .frame h1{font-family:Newsreader,Georgia,serif}
+.frame .kick{color:var(--f-red)}
+.frame .char{background:#FBF9F4;border-color:var(--f-ink)}
+.scr .frame .btn{background:var(--f-ink);color:var(--f-paper)}
+.scr .frame .btn.ghost{background:transparent;color:var(--f-ink)}
+.fq{display:flex;gap:12px;align-items:flex-start;margin:6px 0 4px}
+.fq p{margin:0;font:500 18px/1.35 Newsreader,Georgia,serif}
+.fq p span{display:block;font:12px Archivo,sans-serif;color:#6E6A62;margin-top:4px}
+.mkav{flex:none;width:34px;height:34px;border-radius:17px;background:var(--f-red);color:#fff;font:700 12px/34px var(--sys);text-align:center;letter-spacing:.02em}
+
+/* olekuriba */
+.sbar{flex:none;display:flex;justify-content:space-between;align-items:center;width:100%;border:0;background:transparent;padding:10px 22px 6px;font:600 15px/1 var(--sys);color:#111;cursor:pointer;position:relative;z-index:5;min-height:40px}
+.sbar.dark{color:#fff}
+.sbar.navy{background:#13233F;color:#fff}
+.sbar .sbr{display:flex;align-items:center;gap:6px}
+.sbar .sbday{font-size:12px;font-weight:600;opacity:.75;margin-right:4px}
+.sbar svg{height:12px;width:auto}
+.sbar .pct{font-size:12px;font-weight:600}
+.bat{width:27px!important;height:13px!important}
+.batfill{fill:currentColor}
+.bat.low .batfill{fill:#E5484D}
+.sbar:focus-visible{outline:2px solid var(--ios-blue);outline-offset:-2px}
+@media (max-width:500px){.scr>.sbar:first-child,.scr>svg+.sbar{padding-top:calc(10px + env(safe-area-inset-top))}}
+
+/* ülevaade (tõmba alla) */
+.cc{position:absolute;left:8px;right:8px;top:8px;z-index:40;background:rgba(28,28,32,.92);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);color:#fff;border-radius:26px;padding:18px 18px 14px;box-shadow:0 18px 50px rgba(0,0,0,.35)}
+.ccd{margin:0 0 12px;font-size:13px;opacity:.75}
+.cctile{background:rgba(255,255,255,.1);border-radius:18px;padding:14px;display:flex;flex-direction:column;margin-bottom:10px}
+.ccbig{font-size:40px;font-weight:700;line-height:1}
+.cctile span:last-child{font-size:13px;opacity:.8;margin-top:4px}
+.ccrow{display:grid;grid-template-columns:1fr auto;gap:4px 10px;align-items:center;margin:10px 2px}
+.ccrow b{font-size:15px}
+.ccb{grid-column:1/-1;height:6px;border-radius:3px;background:rgba(255,255,255,.15);overflow:hidden}
+.ccb i{display:block;height:100%;background:#fff;border-radius:3px}.ccb i.bad{background:#FF6B6B}
+.ccl{font-size:12px;opacity:.7;margin:12px 2px 6px}
+.cc .tl{background:none;padding:0}
+.cch{font-size:13px;opacity:.75;margin:12px 2px 10px}
+.ccx{width:100%;min-height:44px;border:0;border-radius:14px;background:rgba(255,255,255,.16);color:#fff;font:600 15px var(--sys);cursor:pointer}
+
+/* lukustuskuva taustapildiga */
+.scr>svg{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:0}
+.lock{position:relative;z-index:1;background:none!important;color:#fff;padding-top:8px}
+.lock .dt{font-weight:600;color:rgba(255,255,255,.85)}
+.lock .clock{font:700 84px/1 var(--sys);letter-spacing:-.03em;color:#fff;margin:2px 0 22px}
+.lock .nt{background:rgba(245,245,247,.78);-webkit-backdrop-filter:blur(20px) saturate(1.4);backdrop-filter:blur(20px) saturate(1.4);border:0;border-radius:22px;padding:12px 14px;color:#111}
+.lock .nt.main{background:rgba(255,255,255,.9);border:0;box-shadow:0 4px 18px rgba(0,0,0,.18)}
+.lock .nt.warn{background:rgba(255,236,236,.88)}
+.lock .nt .ap{display:flex;align-items:center;gap:7px;font-size:12px;font-weight:600;letter-spacing:0;text-transform:none;color:#555}
+.appic{width:18px;height:18px;border-radius:5px;background:#111;color:#fff;font-size:11px;line-height:18px;text-align:center;flex:none}
+.lock .nt .when{margin-left:auto;font-weight:400;color:#777}
+.lock .nt .tx{font-size:15px}
+.lock .nt .amt{font-weight:600;color:#111}
+.lock .nt.main .pv{color:#333}
+.lock .open{color:#fff;text-decoration:none;background:rgba(255,255,255,.2);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-radius:22px;padding:0 20px;align-self:center;min-height:44px;font:600 15px var(--sys)}
+
+/* vestlus */
+.thead{background:rgba(249,249,251,.96);border-bottom:1px solid var(--line);padding:8px 12px;gap:10px}
+.thead .back{width:36px;height:44px;border:0;background:none;color:var(--ios-blue);display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+.thead .back svg{width:24px;height:24px}
+.thead .av{width:38px;height:38px;border-radius:19px;font-size:15px}
+.thead .av.mm{background:var(--f-red);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px}
+.thead .nm{font-size:16px;font-weight:600}
+.thead .sb{font-size:12px;color:var(--txt2)}
+.chat{background:#fff}
+.chat .msgs{gap:6px;padding:12px 12px 16px}
+.chat .when{font-size:11.5px;color:var(--txt2);margin:4px 0}
+.chat .ctx{font-style:normal;text-align:center;font-size:13px;color:var(--txt2);margin:4px 18px}
+.chat .bub{font-size:16px;line-height:1.35;padding:8px 13px;max-width:78%}
+.chat .bub.in{background:var(--ios-gray);border:0;border-radius:19px;color:#111;align-self:flex-start}
+.chat .bub.out{background:var(--ios-blue);border-radius:19px;color:#fff}
+.chat .arrive{display:flex;flex-direction:column;gap:6px}
+.seen{align-self:flex-end;font-size:11px;color:var(--txt2);margin:-2px 6px 0}
+.chat .fx{font-size:12px;color:var(--txt2)}
+.chat .fb{text-align:center;font-size:13px;color:var(--txt2);margin:6px 18px 0}
+.chat .card{background:var(--sheet);border:0;border-radius:18px}
+.chat .card .ct{font:600 18px/1.25 var(--sys)}
+.chat .card .lb{text-transform:none;letter-spacing:0;font-size:12px;font-weight:600;color:var(--txt2)}
+.typing{align-self:flex-start;background:var(--ios-gray);border-radius:19px;padding:12px 14px;display:flex;gap:4px;max-height:40px;overflow:hidden;animation:typingOut .01s 1s forwards}
+.typing i{width:7px;height:7px;border-radius:4px;background:#999;animation:dot 1s infinite}
+.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+@keyframes dot{0%,60%,100%{opacity:.35}30%{opacity:1}}
+@keyframes typingOut{to{max-height:0;padding:0;margin:0;opacity:0}}
+.arrive>*{opacity:0;animation:pop .28s ease forwards}
+.arrive>*:nth-child(1){animation-delay:1s}.arrive>*:nth-child(2){animation-delay:1.3s}.arrive>*:nth-child(3){animation-delay:1.6s}.arrive>*:nth-child(n+4){animation-delay:1.9s}
+@keyframes pop{from{opacity:0;transform:translateY(6px) scale(.98)}to{opacity:1;transform:none}}
+.sysw{align-self:center;background:#FFECEC;color:#B3261E;border-radius:12px;padding:6px 12px;font-size:13px;font-weight:600;margin:8px 0 0}
+
+/* vastuste leht */
+.reply{background:var(--sheet);border-top:1px solid var(--line);padding:10px 12px 12px}
+.reply .rk{font-size:12px;color:var(--txt2);font-weight:600}
+.opt{background:#fff;border:0;border-radius:14px;box-shadow:0 1px 2px rgba(0,0,0,.08);min-height:52px}
+.opt:hover{background:#FAFAFC}
+.opt .os{color:var(--txt2)}
+.opt .os .tag,.ck .os .tag{color:#C4372B}
+.opt .om.neg{color:#C4372B}.opt .om.pos{color:#1E8E3E}
+.opt[aria-disabled]{border:1px dashed #C7C7CC;box-shadow:none}
+.lnk{color:var(--ios-blue);text-decoration:none}
+.scr .btn{background:var(--ios-blue);color:#fff;border-radius:14px;font:600 16px var(--sys)}
+.scr .reply .btn,.scr .nreply .btn,.scr .bre .btn{background:#111}
+
+/* Markus kui kontakt */
+.mkb{align-self:stretch;background:#F7F4EE;border-radius:18px;padding:12px 14px;margin-top:12px}
+.mkh{display:flex;align-items:center;gap:8px;font-size:14px}
+.mkh .mkav{width:28px;height:28px;font-size:10.5px;line-height:28px;border-radius:14px}
+.mkw{margin-left:auto;font-size:12px;color:var(--txt2)}
+.mkt{margin:8px 0 8px;font-size:15.5px;line-height:1.4;color:#111}
+.lp{display:block;background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px 11px;margin-top:6px;text-decoration:none;color:#111}
+.lpd{display:block;font-size:11.5px;color:var(--txt2)}
+.lpt{display:block;font-size:14px;font-weight:600;line-height:1.3}
+.lp.inl{max-width:78%;align-self:flex-start;margin:0 0 4px}
+.mko{background:none;border:0;padding:8px 0 0;color:var(--ios-blue);font:600 14px var(--sys);cursor:pointer;min-height:36px}
+.calapp .mkb{background:#2A2A2C}.calapp .mkt{color:#E3E3E3}.calapp .lp{background:#1F1F1F;border-color:#3A3A3C;color:#E3E3E3}.calapp .mko{color:#A8C7FA}
+.markus{display:none}
+
+/* alumine riba */
+.dock{background:rgba(249,249,251,.96);border-top:1px solid var(--line)}
+.dock button{color:#8E8E93;font:500 11px var(--sys)}
+.dock button[aria-current]{color:var(--ios-blue)}
+.dock .ic{position:relative;display:block}
+.dock svg{width:26px;height:26px}
+.badge{position:absolute;top:-4px;right:-10px;min-width:18px;height:18px;border-radius:9px;background:#FF3B30;color:#fff;font:700 11px/18px var(--sys);text-align:center;padding:0 5px}
+
+/* pank: oma välimus, ühegi päris panga järgi tegemata */
+.bank{background:#F4F5F7}
+.bank .bh{background:#13233F;color:#fff;border:0;padding:6px 18px 20px}
+.bank .bh .lbl{color:rgba(255,255,255,.7);font-weight:500}
+.iban{display:block;font-size:12px;color:rgba(255,255,255,.6);margin-top:2px}
+.bank .bal{font:700 46px/1.05 var(--sys);color:#fff;margin:10px 0 14px}
+.bank .bal.neg{color:#FF8A80}
+.bank .row2>div{background:rgba(255,255,255,.1);border-radius:14px;padding:10px 12px}
+.bank .row2 .lbl{font-size:12px}
+.bank .row2 b{color:#fff}
+.bank h3{text-transform:none;letter-spacing:0;font:600 17px var(--sys);color:#111;margin:20px 16px 8px}
+.bank .txl{background:#fff;margin:0 12px;padding:0 12px;border-radius:16px}
+.bank .txl li{align-items:center;border-bottom:1px solid #EFEFF2;padding:10px 0;gap:10px}
+.bank .txl li:last-child{border-bottom:0}
+.tic{width:34px;height:34px;border-radius:17px;background:#EEF1F6;color:#13233F;display:flex;align-items:center;justify-content:center;font-size:15px;flex:none}
+.tm{flex:1}
+.bank .txl li .a.neg{color:#111}.bank .txl li .a.pos{color:#1E8E3E}
+.bank .txl li.sum .tm{padding-left:44px}
+.bank .hint{color:var(--txt2)}
+
+/* rakendused süsteemikirjaga */
+.ntitle,.bh1,.jh,.gtitle{font-family:var(--sys)!important}
+.notes-app{font-family:var(--sys)}
+.shake{animation:shake .4s}
+@keyframes shake{0%,100%{transform:none}20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}
+@media (prefers-reduced-motion:reduce){.typing{display:none}.arrive>*{opacity:1}}
+
+.sbar.night{background:#131314;color:#fff}
+/* avakuva samas keeles nagu lukustuskuva */
+.hero .clock{font:700 88px/1 var(--sys);letter-spacing:-.03em}
+.hero .dt{color:rgba(255,255,255,.85)}
+.hn{background:rgba(245,245,247,.8);-webkit-backdrop-filter:blur(20px) saturate(1.4);backdrop-filter:blur(20px) saturate(1.4);border-radius:22px;color:#111}
+.hn .ap{text-transform:none;letter-spacing:0;font-size:12px;font-weight:600;color:#555}
+.hn .amt.pos{color:#1E8E3E}.hn .amt.neg{color:#111}
+.hgo{background:var(--sun)}
+.hgo .ap{color:#5A4316}
+
+/* õpingud olekuribal */
+.sbm{display:flex;align-items:center;gap:3px;font-size:12px;font-weight:600}
+.sbm svg{height:12px;width:auto}
+/* esimese päeva juhis */
+.coach{position:absolute;top:58px;right:10px;left:46px;z-index:6;background:#fff;color:#111;border-radius:16px;padding:12px 14px;font-size:14px;line-height:1.4;box-shadow:0 10px 30px rgba(0,0,0,.3)}
+.coachar{position:absolute;top:-7px;right:44px;width:14px;height:14px;background:#fff;transform:rotate(45deg)}
+.how{margin:0 0 14px;padding-left:20px;font-size:15px;line-height:1.45}
+.how li{margin-bottom:6px}
+/* Markuse fakt üle terve ekraani */
+.fact{position:absolute;inset:0;z-index:60;background:rgba(20,20,22,.6);display:flex;align-items:flex-end;animation:fadein .2s ease}
+.fact-in{width:100%;background:var(--f-ink);color:var(--f-paper);border-radius:26px 26px 0 0;padding:22px 22px calc(22px + env(safe-area-inset-bottom));min-height:72%;display:flex;flex-direction:column;animation:slideup .3s ease}
+.facth{display:flex;gap:10px;align-items:center;font-size:15px}
+.facth span span{display:block;font-size:12px;opacity:.7}
+.factn{font:700 72px/1 Archivo,system-ui,sans-serif;color:var(--sun);margin:26px 0 8px;letter-spacing:-.02em}
+.factt{font:500 22px/1.35 Newsreader,Georgia,serif;margin:12px 0 14px}
+.facts{font-size:13px;opacity:.8;margin:0}
+.facts a{color:#F3D9A4}
+.factx{margin-top:auto;min-height:52px;border:0;border-radius:14px;background:var(--f-paper);color:var(--f-ink);font:700 16px var(--sys);cursor:pointer}
+.factx:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+@keyframes fadein{from{opacity:0}}
+@keyframes slideup{from{transform:translateY(40px);opacity:.6}}
+/* pank: soe oranž aktsent, ilma ühegi panga nime ja logota */
+.sbar.navy{background:#FFF4EA;color:#2A1A0E}
+.bank .bh{background:#FFF4EA;color:#2A1A0E;border-bottom:3px solid #E8701A}
+.bank .bh .lbl{color:#7A5A44}
+.iban{color:#8A6A54}
+.bank .bal{color:#1E140C}
+.bank .bal.neg{color:#C4372B}
+.bank .row2>div{background:#fff;border:1px solid #F2DCC8}
+.bank .row2 b{color:#1E140C}
+.tic{background:#FFE9D6;color:#B4520C}
+.bank h3{color:#2A1A0E}
+/* ÕIS-tüüpi portaal */
+.onav{flex:none;display:flex;align-items:baseline;gap:10px;background:#1F3B66;color:#fff;padding:10px 16px 12px}
+.onav b{font-size:20px;letter-spacing:.02em}.onav span{font-size:13px;opacity:.85}.ouser{margin-left:auto}
+.oisapp{background:#F3F5F8;padding:12px 14px 20px;color:#1B2430}
+.ocrumb{font-size:12px;color:#5A6676;margin:0 0 6px}
+.oh{font:600 22px/1.25 var(--sys);margin:0 0 10px}
+.obox{background:#fff;border:1px solid #D7DEE7;border-left:0;border-radius:8px;padding:12px;font-size:15px;display:flex;flex-direction:column;gap:6px;margin-bottom:12px}
+.obox.ok{background:#EAF5EC;border-color:#BFDDC5}
+.otbl{width:100%;border-collapse:collapse;background:#fff;border:1px solid #D7DEE7;border-radius:8px;overflow:hidden;font-size:15px;margin-bottom:10px}
+.otbl th{background:#E9EEF4;text-align:left;font-size:12px;font-weight:600;color:#44505E;padding:8px 10px}
+.otbl td{padding:10px;border-top:1px solid #E3E8EE;vertical-align:middle}
+.otbl td .os{display:block;font-size:12.5px;color:#5A6676;margin-top:2px}
+.otbl tr.off td{color:#9AA3AE}.otbl tr.on td{background:#F3F8FF}
+.oc{text-align:right;white-space:nowrap;font-size:13px;color:#1F3B66;font-weight:600}
+.obtn{min-height:40px;min-width:64px;border:1px solid #1F3B66;background:#fff;color:#1F3B66;border-radius:6px;font:600 14px var(--sys);cursor:pointer}
+.obtn:hover{background:#1F3B66;color:#fff}
+.obtn[aria-disabled]{opacity:.45;cursor:not-allowed}
+.oisapp .lnk{display:block;margin:0 auto}
+.sbar.ois{background:#1F3B66;color:#fff}
+.coachx{display:block;margin:8px 0 0 auto;border:0;background:#111;color:#fff;border-radius:10px;padding:0 14px;min-height:36px;font:600 13px var(--sys);cursor:pointer}
+
+/* jagamine */
+.fmt{display:flex;gap:6px;margin:4px 0 8px}
+.fmt button{flex:1;min-height:40px;border:1px solid var(--f-ink);background:transparent;border-radius:10px;font:600 14px var(--sys);color:var(--f-ink);cursor:pointer}
+.fmt button.on{background:var(--f-ink);color:var(--f-paper)}
+.shot{max-height:520px;object-fit:contain;background:#16233A}
+.shbtn{margin:6px 0 8px}
+.soc{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-bottom:6px}
+.soc a,.soc button{display:flex;align-items:center;justify-content:center;min-height:44px;border:1px solid var(--f-ink);border-radius:10px;background:#FBF9F4;color:var(--f-ink);text-decoration:none;font:600 14px var(--sys);cursor:pointer}
+.soc button{grid-column:1/-1}
+
+/* loetavam olekuriba */
+.sbar{font-size:16px}
+.sbar .sbday{font-size:13.5px;font-weight:700;opacity:1;margin-right:6px}
+.sbm,.sbar .pct{font-size:13.5px;font-weight:700}
+.sbm svg{height:13px}
+.sbar svg{height:13px}
+.bat{width:30px!important;height:14px!important}
+.sbar .sbr{gap:8px}
+
+/* päris telefonis ei tohi valikud kokku suruda */
+.reply>*,.msgs>*,.notes>*,.hnotes>*,.cklist>*,.bseg>*{flex-shrink:0}
+.opt{align-items:center;height:auto}
+.opt .ol{line-height:1.25}
+.opt .os{line-height:1.35;margin-top:3px}
+.igb{background:linear-gradient(90deg,#B4521E,#B7304F)!important;color:#fff!important}
+.scr .frame .btn.ghost2{background:transparent;color:var(--f-ink);border:1px solid var(--f-ink)}
+
+.mkav,.thead .av.mm{background:#ddd url(data:image/jpeg;base64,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) center/cover no-repeat!important;color:transparent!important;font-size:0!important}
+</style>
+</head>
+<body>
+<main class="stage">
+  <div class="phone">
+    <div class="scr" id="scr" aria-live="off"></div>
+    <div id="crack" aria-hidden="true"><svg viewBox="0 0 400 400" preserveAspectRatio="none" aria-hidden="true"><g fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round"><path d="M400 6 L338 52 L300 47 L262 96 L214 108 L188 160 L141 176 L118 232 L66 262 L40 318 L0 352" stroke-width="2.4"/><path d="M338 52 L352 104 L398 128 M300 47 L282 0 M262 96 L292 150 M214 108 L196 64 L150 40 M188 160 L226 204 L218 252 M141 176 L96 150 L48 168 M118 232 L150 284 M66 262 L28 236 L0 244 M40 318 L82 356 L90 400" stroke-width="1.2"/></g><g fill="none" stroke="#20201E" stroke-opacity=".55" stroke-linecap="round" stroke-linejoin="round" transform="translate(1.2 1.2)"><path d="M400 6 L338 52 L300 47 L262 96 L214 108 L188 160 L141 176 L118 232 L66 262 L40 318 L0 352" stroke-width="1"/><path d="M338 52 L352 104 L398 128 M300 47 L282 0 M262 96 L292 150 M214 108 L196 64 L150 40 M188 160 L226 204 L218 252 M141 176 L96 150 L48 168 M118 232 L150 284 M66 262 L28 236 L0 244 M40 318 L82 356 L90 400" stroke-width=".6"/></g></svg></div>
+  </div>
+</main>
+<p id="live" class="sr" aria-live="polite"></p>
+<script>
+const MMFACE = "data:image/jpeg;base64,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";
+const WALL = "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 390 844\" preserveAspectRatio=\"xMidYMid slice\" aria-hidden=\"true\">\n<defs>\n<linearGradient id=\"wpSky\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\">\n<stop offset=\"0\" stop-color=\"#16233A\"/>\n<stop offset=\".3\" stop-color=\"#2C4466\"/>\n<stop offset=\".48\" stop-color=\"#6F7491\"/>\n<stop offset=\".58\" stop-color=\"#C98F78\"/>\n<stop offset=\".63\" stop-color=\"#EBBE8E\"/>\n</linearGradient>\n<linearGradient id=\"wpSnow\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\">\n<stop offset=\"0\" stop-color=\"#C9D2DE\"/>\n<stop offset=\"1\" stop-color=\"#8E9CB0\"/>\n</linearGradient>\n<linearGradient id=\"wpShade\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\">\n<stop offset=\"0\" stop-color=\"#14141A\" stop-opacity=\"0\"/>\n<stop offset=\".45\" stop-color=\"#14141A\" stop-opacity=\".55\"/>\n<stop offset=\"1\" stop-color=\"#14141A\" stop-opacity=\".88\"/>\n</linearGradient>\n<radialGradient id=\"wpGlow\" cx=\"0.5\" cy=\"0.5\" r=\"0.5\">\n<stop offset=\"0\" stop-color=\"#F7C66E\" stop-opacity=\".55\"/>\n<stop offset=\"1\" stop-color=\"#F7C66E\" stop-opacity=\"0\"/>\n</radialGradient>\n</defs>\n<rect width=\"390\" height=\"844\" fill=\"url(#wpSky)\"/>\n<g fill=\"#F6EEDF\"><circle cx=\"42\" cy=\"70\" r=\"1\"/><circle cx=\"118\" cy=\"38\" r=\".8\"/><circle cx=\"300\" cy=\"58\" r=\"1.1\"/><circle cx=\"352\" cy=\"120\" r=\".8\"/><circle cx=\"210\" cy=\"96\" r=\".7\"/><circle cx=\"70\" cy=\"160\" r=\".7\"/><circle cx=\"268\" cy=\"176\" r=\".6\"/></g>\n<g transform=\"translate(0 -86)\"><path d=\"M0 612 L0 590 l8 -14 l6 12 l7 -22 l7 20 l6 -10 l8 16 l9 -26 l8 24 l6 -12 l7 14 l10 -30 l9 28 l6 -8 l8 10 l9 -20 l8 18 l7 -6 l10 8 l8 -18 l8 16 l9 -24 l9 22 l6 -6 l9 10 l8 -14 l8 12 l10 -28 l9 26 l7 -8 l9 12 l8 -16 l8 14 l9 -10 l9 10 l8 -22 l8 20 l10 -8 l8 8 l9 -18 l9 16 l8 -6 l8 8 l9 -24 l9 22 l7 -4 l10 6 l8 -12 l8 10 l7 -8 L390 590 L390 612 Z\" fill=\"#1A2433\"/>\n<path d=\"M0 640 C80 612 150 618 220 628 C290 638 340 616 390 610 L390 960 L0 960 Z\" fill=\"url(#wpSnow)\"/>\n<path d=\"M0 700 C70 676 160 690 240 712 C300 728 350 716 390 704 L390 960 L0 960 Z\" fill=\"#A9B5C5\"/>\n<g transform=\"translate(262 596)\">\n<circle cx=\"18\" cy=\"24\" r=\"34\" fill=\"url(#wpGlow)\"/>\n<path d=\"M0 18 L18 4 L36 18 L36 36 L0 36 Z\" fill=\"#232A36\"/>\n<path d=\"M-3 19 L18 2 L39 19\" fill=\"none\" stroke=\"#DDE3EA\" stroke-width=\"3\" stroke-linejoin=\"round\"/>\n<rect x=\"24\" y=\"6\" width=\"4\" height=\"8\" fill=\"#232A36\"/>\n<rect x=\"8\" y=\"22\" width=\"7\" height=\"7\" fill=\"#F7C66E\"/>\n<rect x=\"21\" y=\"22\" width=\"7\" height=\"7\" fill=\"#F2B95A\"/>\n</g>\n<g fill=\"#1A2433\"><path d=\"M226 632 l7 -26 l7 26 Z\"/><path d=\"M216 634 l5 -18 l5 18 Z\"/><path d=\"M318 626 l6 -22 l6 22 Z\"/></g>\n</g>\n<rect width=\"390\" height=\"844\" fill=\"url(#wpShade)\" y=\"0\" transform=\"translate(0 330) scale(1 .61)\"/>\n</svg>";
+/* ===== MOOTOR: olek, pearaamat, ajakava. Ei puutu DOM-i. ===== */
+const KL = (() => {
+  const START_DATE = new Date(2027, 0, 10); // päev 1 = pühapäev, 10.01.2027
+  const WD = ["pühapäev","esmaspäev","teisipäev","kolmapäev","neljapäev","reede","laupäev"];
+  const MON = ["jaanuar","veebruar"];
+  const dateOf = d => { const x = new Date(START_DATE); x.setDate(x.getDate() + d - 1); return x; };
+  const dayLabel = d => { const x = dateOf(d); return `${WD[x.getDay()]}, ${x.getDate()}. ${MON[x.getMonth()]}`; };
+  const shortDate = d => { const x = dateOf(d); return `${String(x.getDate()).padStart(2,"0")}.${String(x.getMonth()+1).padStart(2,"0")}`; };
+  const r2 = n => Math.round(n * 100) / 100;
+  const clamp = v => Math.max(0, Math.min(100, v));
+
+  function rng(st) { // mulberry32, olek salvestatakse
+    let t = (st.rngState += 0x6D2B79F5) >>> 0;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  }
+
+  function newGame(C, seed, opts) {
+    const st = {
+      cid: C.id, day: 1, phase: "ask", money: C.start.money, s: C.start.s, m: C.start.m,
+      ledger: [], sched: [], next: [], future: [], recv: [], flags: {}, choices: [], hist: [],
+      events: [], seed: seed >>> 0, rngState: seed >>> 0, pick: null, fb: [], ending: null
+    };
+    (C.fixed || []).forEach(f => st.sched.push({ at: f.at, r: f.r, label: f.label, fixed: true }));
+    st.start = C.setup ? Math.round(C.setup(st, opts, () => rng(st)) * 100) / 100 : C.start.money;
+    st.money = st.start;
+    // Juhuslikud sündmused: kas ja mis päeval need juhtuvad, otsustatakse mängu alguses seemne järgi
+    st.rand = [];
+    (C.random || []).forEach(ev => {
+      if (rng(st) >= ev.p) return;
+      const days = []; for (let d = ev.from; d <= ev.to; d++) if (!(ev.skip || []).includes(d)) days.push(d);
+      st.rand.push({ id: ev.id, at: days[Math.floor(rng(st) * days.length)], done: false });
+    });
+    beginDay(C, st);
+    return st;
+  }
+
+  function pay(st, amt, label) {
+    if (!amt) return;
+    amt = r2(amt);
+    st.money = r2(st.money + amt);
+    st.ledger.push({ day: st.day, label, amt });
+  }
+  function effect(st, e, label, why) {
+    if (e.r) pay(st, e.r, label);
+    if (e.s) st.s = clamp(st.s + e.s);
+    if (e.m) st.m = clamp(st.m + e.m);
+    if (e.next) st.next.push({ label: e.nextLabel || label, amt: e.next });
+  }
+
+  function beginDay(C, st) {
+    st.events = [];
+    st.sched.filter(x => x.at === st.day && !x.done).forEach(x => {
+      x.done = true;
+      const amt = typeof x.r === "function" ? x.r(st) : x.r;
+      effect(st, { r: amt, s: x.s, m: x.m }, x.label);
+      if (amt || x.txt) st.events.push({ label: x.txt || x.label, amt });
+      if (x.set) Object.assign(st.flags, x.set);
+    });
+    if (st.day > 1) {
+      if (st.money < 0) { st.s = clamp(st.s + 2); st.events.push({ label: "Konto on miinuses. See on kogu aeg peas.", s: 2 }); }
+      else if (st.money < 50) { st.s = clamp(st.s + 1); st.events.push({ label: "Kontol on alla 50 €. See on kogu aeg peas.", s: 1 }); }
+      else if ([0, 6].includes(dateOf(st.day).getDay())) { st.s = clamp(st.s - 3); st.events.push({ label: "Nädalavahetus: natuke rohkem und.", s: -3 }); }
+    }
+    if (st.s >= 100) { st.ending = "burnout"; finish(C, st); return; } // päeva alguse kulud võivad ka viia läbipõlemiseni
+    const ev = (st.rand || []).find(x => x.at === st.day && !x.done);
+    if (ev) { ev.done = true; st.extra = ev.id; } else st.extra = null;
+    showSituation(C, st);
+  }
+  function current(C, st) { return st.extra ? C.randomEvent(st.extra, st) : C.day(st.day, st); }
+  function showSituation(C, st) {
+    st.cur = current(C, st);
+    // Sündmus ise võib stressi tekitada juba enne, kui midagi valid
+    if (st.cur.enter) { st.s = clamp(st.s + st.cur.enter); st.events.push({ label: st.cur.enterLabel || st.cur.title, s: st.cur.enter }); }
+    st.view = { title: st.cur.title, text: st.cur.text, markus: st.cur.markus || null, extra: !!st.extra };
+    st.phase = "ask";
+  }
+  function restore(C, st) { st.cur = current(C, st); return st; }
+
+  // Kas valikut saab teha? Tagastab põhjuse, kui ei saa.
+  function blocked(st, o) {
+    if (o.r && o.r < 0 && st.money + o.r < 0) return `Kontol on ${fmt(st.money)} €, vaja on ${fmt(-o.r)} €.`;
+    return null;
+  }
+  function options(st) {
+    const os = st.cur.opts.map(o => ({ ...o, no: blocked(st, o) }));
+    if (os.every(o => o.no)) os.push({ l: st.cur.fallback || "Jätan selle praegu ära. Raha lihtsalt pole.", s: 8, fb: "Mõnikord ei ole valikut. On ainult see, millest loobud.", forced: true });
+    return os;
+  }
+  // Suur stress teeb pingutamise vähem tulemuslikuks
+  function tired(st, o) { return st.s >= 70 && o.m > 0; }
+
+  function choose(C, st, k) {
+    if (st.phase !== "ask") return; // sama otsust ei saa kaks korda rakendada
+    const o = options(st)[k];
+    if (!o || o.no) return;
+    const e = { ...o };
+    if (tired(st, o)) e.m = Math.round(o.m / 2);
+    const before = { money: st.money, s: st.s, m: st.m };
+    effect(st, e, st.cur.title + ": " + o.l);
+    if (o.set) Object.assign(st.flags, o.set);
+    (o.sched || []).forEach(x => st.sched.push({ ...x, at: x.at }));
+    if (o.future) st.future.push(o.future);
+    if (o.recv) st.recv.push(o.recv);
+    st.fb = [];
+    if (o.run) o.run(st, () => rng(st));
+    if (o.fb) st.fb.unshift(typeof o.fb === "function" ? o.fb(st) : o.fb);
+    st.choices.push({ day: st.day, title: st.cur.title, l: o.l, r: o.r || 0, s: st.s - before.s, m: st.m - before.m, key: o.key || null });
+    st.pick = { l: o.l, r: o.r || 0, ds: st.s - before.s, dm: st.m - before.m, next: o.next || 0, tired: tired({ s: before.s }, o) };
+    st.phase = "show";
+    if (st.s >= 100) st.ending = "burnout";
+    else if (st.m <= 0) st.ending = "dropout";
+  }
+
+  function nextDay(C, st) {
+    if (st.phase !== "show") return;
+    if (st.extra && !st.ending) { // juhuslik sündmus oli päeva lisakaart, nüüd tuleb päeva tavaline olukord
+      st.extra = null; st.events = []; showSituation(C, st); return;
+    }
+    st.hist.push({ day: st.day, s: st.s, m: st.m, money: st.money });
+    if (st.ending || st.day >= 30) { finish(C, st); return; }
+    st.day += 1;
+    beginDay(C, st);
+  }
+
+  function finish(C, st) {
+    st.phase = "end";
+    if (!st.ending) st.ending = C.ending(st);
+  }
+
+  function totals(C, st) {
+    const inc = r2(st.ledger.filter(x => x.amt > 0).reduce((a, x) => a + x.amt, 0));
+    const exp = r2(-st.ledger.filter(x => x.amt < 0).reduce((a, x) => a + x.amt, 0));
+    const nextPay = r2(C.nextIncome(st) + st.next.reduce((a, x) => a + x.amt, 0));
+    const pending = st.sched.filter(x => !x.done && x.at > st.day);
+    return { inc, exp, nextPay, pending };
+  }
+  function check(C, st) { // invariant: algsaldo + pearaamat = kontojääk
+    const sum = r2((st.start ?? C.start.money) + st.ledger.reduce((a, x) => a + x.amt, 0));
+    return Math.abs(sum - st.money) < 0.005;
+  }
+  const fmt = n => (n < 0 ? "−" : "") + Math.abs(n).toFixed(2).replace(".", ",");
+
+  return { newGame, restore, choose, nextDay, options, totals, check, dayLabel, shortDate, fmt, tired, dateOf };
+})();
+if (typeof module !== "undefined") module.exports = KL;
+
+/* ===== ANDMED: Jaagup, 30 päeva ===== */
+const E9 = ["Praxis, EUROSTUDENT 9 Eesti tulemuste lühiülevaade (2026)", ""];
+/* Töökohad. Netosumma ≈ 96,5% brutost (maksuvaba tulu arvestades), nagu kohviku 627 € puhul.
+   Tunnitasud: kohvik 7,50 € (varasem kuulutus), kassa 7,00 € (Konsumi tööampsu kuulutus, Tartu),
+   ladu 6,35 € (laotöö kuulutus Tartu terminalis) + öötöö eest vähemalt 25% lisatasu (töölepingu seadus). */
+const JOBS = {
+  kohvik: { name: "Kohvik", who: "kohvikus", boss: "Kohviku juhataja", rate: "7,50 €/h", hours: "kaks 10-tunnist vahetust nädalas", pay: 627, shift: 72, shiftH: 10, full: 1130 },
+  kassa: { name: "Toidupoe kassa", who: "toidupoe kassas", boss: "Poe juhataja", rate: "7,00 €/h", hours: "viis 4-tunnist õhtuvahetust nädalas", pay: 585, shift: 27, shiftH: 4, full: 1050, wk: { s: 1, label: "Iga õhtu kassas: vaba õhtut sel nädalal ei olnud" } },
+  ladu: { name: "Ladu, öövahetused", who: "laos öövahetustes", boss: "Vahetuse juht", rate: "7,94 €/h koos öötöö lisatasuga", hours: "kaks 10-tunnist öövahetust nädalas", pay: 663, shift: 77, shiftH: 10, full: 1190, wk: { s: 3, m: -2, label: "Öövahetused: uni on katkendlik, loengus on raske keskenduda" } },
+  kuller: { name: "Toidukuller", who: "toidukullerina", boss: null, rate: "tasu tellimuse kaupa", hours: "sõidad, millal saad", pay: null, shift: 35, shiftH: 5, full: null, wk: { s: 2, label: "Kullerina külmas: sõrmed on rattal kanged" } },
+  none: { name: "Tööd ei ole", who: null, boss: null, rate: "", hours: "", pay: 0, shift: 0, shiftH: 0, full: null }
+};
+const J = st => JOBS[st.flags.job || "kohvik"];
+const hasBoss = st => !!J(st).boss;
+/* Millal on Jaagup tööl? Päev 1 = pühapäev 10.01. Nädalapäev: 0 P, 1 E ... 5 R, 6 L.
+   Kohvik: reede ja laupäev. Kassa: E–R õhtud. Ladu: neljapäeva ja laupäeva öö. Kuller: iga õhtu on sõiduaeg. */
+const SHIFT_DAYS = { kohvik: [5, 6], kassa: [1, 2, 3, 4, 5], ladu: [4, 6] };
+const clash = (st, d) => (SHIFT_DAYS[st.flags.job || "kohvik"] || []).includes((d - 1) % 7);
+// Õhtune väljaminek: kui see langeb vahetusele, tuleb vahetus ära vahetada või vahele jätta
+function evening(st, d, opts) {
+  const j = J(st);
+  return opts.flatMap(o => {
+    if (!o.out) return [o];
+    if (st.flags.job === "kuller") return [{ ...o, next: -20, nextLabel: "Sõitmata õhtu", sub: [o.sub, "Õhtu, mil ei sõida, on raha, mida ei teeni."].filter(Boolean).join(" ") }];
+    if (!clash(st, d)) return [o];
+    const w = st.flags.job === "ladu" ? "öövahetus" : "vahetus";
+    return [
+      { ...o, l: `${o.l} (vahetan vahetuse ära)`, s: (o.s || 0) + 4, set: { ...(o.set || {}), owe: 1 }, sub: `Kolleeg võtab sinu ${w}e, teed tema oma hiljem.` },
+      { ...o, l: `${o.l} (jätan vahetuse vahele)`, next: -j.shift, nextLabel: "Vahele jäetud vahetus", s: (o.s || 0) + 2 }
+    ];
+  });
+}
+const JAAGUP = {
+  id: "jaagup", name: "Jaagup", ess: "Jaagupina", gen: "Jaagupi", age: 21, role: "tudeng",
+  m3: "Õpingud", m3help: "Kui hästi jõuab Jaagup õppida ja eksameid teha. Langeb puudumiste, väsimuse ja ärajäänud õppimise tõttu.",
+  start: { money: 777, s: 50, m: 70 },
+  bioFor(st) {
+    const j = J(st);
+    const work = j.who ? `Töötab ${j.who}: ${j.hours}.` : "Tööd ei leidnud, elab õppetoetusest.";
+    return `Õpib Tartu Ülikoolis teisel kursusel. Pärit Valgamaalt, vanemad teda rahaliselt toetada ei saa. ${work} Elab Karlovas korterikaaslasega.`;
+  },
+  get bio() { return this.bioFor({ flags: {} }); },
+  incomeFor(st) {
+    const j = J(st), a = [];
+    if (j.pay == null) a.push(["Kulleritasu detsembri eest pärast 20% ettevõtluskonto maksu", st.flags.kPay]);
+    else if (j.pay) a.push([`Palk (${j.rate}, 20 h nädalas), laekus reedel`, j.pay]);
+    a.push(["Vajaduspõhine õppetoetus", 150]);
+    if (st.flags.startLoan) a.push(["Õppelaen", st.flags.startLoan]);
+    return a;
+  },
+  get income() { return this.incomeFor({ flags: {} }); },
+  // Mängu algus sõltub sellest, millise töö Jaagup sai (telefonivaate eellugu). Vaikimisi kohvik.
+  setup(st, o, R) {
+    o = o || {};
+    st.flags.job = o.job || "kohvik";
+    if (st.flags.job === "kuller") { st.flags.kPay = 380 + Math.round(R() * 24) * 10; st.flags.kPay2 = 380 + Math.round(R() * 24) * 10; }
+    if (o.loan) { st.flags.startLoan = o.loan; st.flags.loan = 1; st.future.push({ label: "Õppelaen 800 €: tagasimaksed pärast õpinguid, intress kuni 5%", amt: null }); }
+    if (o.deferRent) { st.flags.deferRent = 1; st.sched = st.sched.filter(x => !(x.fixed && x.at === 1)); st.next.push({ label: "Jaanuari üür, kokkuleppel edasi lükatud", amt: -180 }); }
+    const money = this.incomeFor(st).reduce((a, x) => a + x[1], 0);
+    const wk = J(st).wk;
+    if (wk) [8, 15, 22, 29].forEach(d => st.sched.push({ at: d, r: 0, s: wk.s, m: wk.m, label: wk.label, txt: wk.label }));
+    return money;
+  },
+  obligations: [["Üür, tema pool 360 € korterist", "10.01", 180], ["Kommunaalid, tema pool", "20.01", 90], ["Telefon", "20.01", 10], ["Toit ja lõunad", "kogu kuu", null]],
+  fixed: [
+    { at: 1, r: -180, label: "Üür (pool 360 € korterist)" },
+    { at: 11, r: -10, label: "Telefoniarve" }
+  ],
+  random: [
+    { id: "phone", p: 0.5, from: 4, to: 27, skip: [5, 11, 12, 13] },
+    { id: "sleep", p: 1, from: 5, to: 5 } // eksami eelne öö // sülearvuti läheb katki päeval 12, et kaks seadet järjest ei kukuks
+  ],
+  randomEvent(id, st) {
+    if (id === "sleep") return { title: "Uni ei tule", text: "Kell on kolm öösel. Hommikul on eksam ja pea ei jää vait.",
+      opts: [
+        { l: "Õpin edasi", s: 4, m: 3, fb: "Konspekt saab läbi. Silmad kipitavad." },
+        { l: "Lähen korraks õue jalutama", s: -3, fb: "Külm õhk. Pärast jääd lõpuks magama." },
+        { l: "Kerin telefonis, kuni uni tuleb", s: 2, fb: "Kell on viis, kui telefon käest kukub." }
+      ] };
+    if (id === "phone") return { title: "Telefon kukkus maha", text: "Bussipeatuses libises telefon käest ja kukkus jäätunud asfaldile. Töötab, aga klaasi peal jookseb nurgast nurka mõra. Klaasi vahetus maksab parandustöökojas 49 €.",
+      opts: [
+        { l: "Viin parandusse", r: -49, s: 2, fb: "Telefon on jälle terve. Raha läks asja peale, mida ei planeerinud." },
+        { l: "Jätan nii, nagu on", s: 2, set: { cracked: true }, fb: "Telefon töötab. Iga kord, kui ekraani vaatad, on mõra ees." }
+      ] };
+  },
+  // Veebruari sissetulek ridadena: palk ja õppetoetus eraldi, et oleks näha, kust raha tuleb
+  nextParts(st) {
+    const j = J(st), pay = j.pay == null ? st.flags.kPay2 : j.pay, a = [];
+    if (pay) a.push([j.pay == null ? "Kulleritasu (hinnang)" : "Palk", pay]);
+    if (st.flags.academic) { a.push(["Õppetoetust akadeemilisel puhkusel ei maksta", 0]); return a; }
+    a.push(st.flags.lateAid ? ["Kevadsemestri õppetoetus: taotlus hilines, tuleb kuu võrra hiljem", 0] : [st.flags.aidApplied ? "Kevadsemestri õppetoetus (taotletud 28.01)" : "Kevadsemestri õppetoetus", 150]);
+    return a;
+  },
+  nextIncome: st => { const j = J(st); return (j.pay == null ? st.flags.kPay2 : j.pay) + (st.flags.lateAid || st.flags.academic ? 0 : 150); },
+  ending(st) {
+    if (st.flags.academic) return "academic";
+    if (st.flags.full) return "dropout";
+    if (st.flags.quit && st.money >= 0 && !st.flags.friendLoan && !st.flags.advance) return "quit";
+    if (st.money < 0) return "broke";
+    if (st.flags.friendLoan || st.flags.advance || st.flags.loan) return "debt";
+    if (st.m < 50) return "studies";
+    return "made";
+  },
+  endings: {
+    made: ["Saad hakkama!", "Arved on makstud ja õpingud jätkuvad. Selle eest maksid väsimuse ja pideva arvutamisega. Küsimus on, kui kaua see tempo vastu peab."],
+    studies: ["Õppetöö kannatas", "Raha jätkus, sest aeg läks tööle. Kevadsemester algab mahajäämusega."],
+    broke: ["Kontojääk kriitiline", "Konto on enne palgapäeva miinuses. Veebruar algab augu lappimisega."],
+    debt: ["Laen, aga homse arvelt", "Jõudsid kuu lõppu laenu toel. Kergendus on ajutine, sest järgmine palk on juba väiksem."],
+    quit: ["Keskendud õpingutele", "Kuu on läbi ja õpingud jätkuvad. Märtsist on sinu ainus sissetulek aga 150 € õppetoetust."],
+    academic: ["Võtsid akadeemilise puhkuse", "Õpingud on aastaks peatatud, mitte katkestatud. Täiskohaga töö annab rohkem raha, aga õppetoetust puhkuse ajal ei maksta ja tagasi tulles pead jõudma uuesti sama tempoga."],
+    dropout: ["Katkestasid õpingud", "Täiskohaga töö annab rohkem raha ja kindlust. Kraad jääb aga pooleli."],
+    burnout: ["Põlesid läbi", "Sa ei jaksa enam. Mured raha, töö ja õpingutega on liiga suureks kuhjunud."]
+  },
+  // Lisavalikud, mis tulevad sõltumata päeva sisust
+  day(d, st) {
+    const c = this.dayRaw(d, st);
+    if ([13, 16, 21].includes(d) && st.s >= 70 && !st.flags.counsel) c.opts = [...c.opts, { l: "Broneerin aja ülikooli psühholoogi juurde", s: 2, set: { counsel: 1 }, sub: "Nõustamine on tudengitele tasuta. Esimene vaba aeg on mõne päeva pärast.", sched: [{ at: d + 3, r: 0, s: -10, label: "Psühholoogi juures", txt: "Käisid ülikooli psühholoogi juures. Rääkisid ära, mis sind päriselt muretseb." }], fb: "Aeg on broneeritud. Juba see, et keegi kuulab, teeb natuke kergemaks." }];
+    if (d === 29) c.opts = [...c.opts, { l: "Räägin sõbraga, kuidas mul päriselt läheb", s: -4, fb: "Sõber kuulab. Selgub, et tal on sama mure." }];
+    return c;
+  },
+  dayRaw(d, st) {
+    const F = st.flags;
+    switch (d) {
+      case 1: { const inc = JAAGUP.incomeFor(st).reduce((a, x) => a + x[1], 0), j = J(st);
+        const head = j.pay === 0 ? (F.startLoan ? `Õppetoetus ja õppelaen laekusid, kokku ${KL.fmt(inc)} €. Palka sel kuul ei tule.` : "Õppetoetus laekus, 150 €. Palka sel kuul ei tule.") : j.pay == null ? `Kulleritasu ja õppetoetus laekusid reedel, kokku ${KL.fmt(inc)} €.` : `Palk ja õppetoetus laekusid reedel, kokku ${KL.fmt(inc)} €.`;
+        return { title: "Kuu plaan", text: `${head} ${F.deferRent ? "Üürileandja lubas jaanuari üüri maksta veebruaris." : "Üür, 180 €, on ära makstud."} ${j.pay === 0 ? "Järgmine õppetoetus tuleb veebruaris." : "Järgmine palk tuleb 10. veebruaril."} Kui palju jätad sel kuul toidule (hommik ja õhtu)?`,
+        opts: [
+          { l: "Väga kitsalt: 100 € kuus", r: -25, sub: "25 € nädalas, igal pühapäeval", set: { food: 25 }, s: 4, sched: [8, 15, 22].map(w => ({ at: w, r: -25, s: 2, label: "Nädala toidupood (kitsas)" })), fb: "Pasta, kaerahelbed, munad. Kõik muu on lisa." },
+          { l: "Tavaliselt: 140 € kuus", r: -35, sub: "35 € nädalas, igal pühapäeval", set: { food: 35 }, sched: [8, 15, 22].map(w => ({ at: w, r: -35, label: "Nädala toidupood" })), fb: "Mitte palju, aga piisavalt." },
+          { l: "Normaalselt: 180 € kuus", r: -45, sub: "45 € nädalas, igal pühapäeval", set: { food: 45 }, s: -2, sched: [8, 15, 22].map(w => ({ at: w, r: -45, s: -2, label: "Nädala toidupood" })), fb: "Selle kuu esimene kord, kui ostukorvis on ka puuvilju." }
+        ], markus: ["Tudengite kulud on kolme aastaga kasvanud 22%, sissetulekud ainult 12%.", E9] }; }
+      case 2: return { title: "Bussikaart lõppeb", text: "Jaagupi sissekirjutus on veel Valgamaal. Noore 30 päeva kaart maksab mitte-tartlasele 22,30 €, tartlasele 14,90 €. Kohvikusse ja ülikooli on jalgsi 20 minutit. Väljas on −15 kraadi.",
+        opts: [
+          { l: "Ostan kaardi mitte-tartlase hinnaga", r: -22.3 },
+          { l: "Registreerin end tartlaseks ja ostan odavama kaardi", r: -14.9, s: 2, set: { tartlane: 1 }, sub: "Elukoha registreerimiseks on vaja korteriomaniku nõusolekut.", fb: "Omanik nõustub. Nüüdsest oled paberitel ka tartlane." },
+          { l: "Sõidan jänest", s: 3, sub: "Kui kontroll tuleb, on trahv.", set: { hare: 1 }, run: (s, R) => { if (R() < 0.5) s.flags.caught = 1; }, fb: "Jälgid pingsalt Facebooki gruppi „Bussikontroll Tartus“, et sa vahele ei jääks." },
+          { l: "Kõnnin", s: 5, fb: "Kaks korda 20 minutit päevas, ka −15 kraadiga. Kõrvad külmetavad." }
+        ], markus: ["Tartu linn tõstis 1. juulil 2026 ühistranspordi piletite hindu. Tartu Noortevolikogu ja Tartu Ülikooli üliõpilasesindus hoiatasid, et see võib jänest sõitmist suurendada. Ettepanek jätta noortele ja puudega inimestele pileti hind tõstmata jäi toetuseta."] };
+      case 3: return { title: "Kuidas söön sel kuul lõunat?", text: "Ülikooli päevapraad maksab 6 €. Oma toidu söömiseks peab õhtuti rohkem süüa tegema. Igal juhul tuleb see sinu toidueelarvest.",
+        opts: [
+          { l: "Käin nädalavahetusel Valgamaal ja toon hoidiseid", r: -9, s: 1, sub: "Elroni sooduspilet Tartu–Valga–Tartu 9 € ja pool laupäeva teel.", set: { hoidised: 1 }, fb: "Ema paneb kotti purke, mida jätkub mitmeks nädalaks." },
+          { l: "Söön päevapraadi kolmel päeval nädalas", r: -18, show: -72, sub: "12 × 6 €, makstakse 18 € kaupa igal nädalal. Õhtusöök tuleb ikka ise teha.", sched: [10, 17, 24].map(w => ({ at: w, r: -18, label: "Lõunad sööklas" })), fb: "Vähemalt kolm korda nädalas on soe toit." },
+          { l: "Otsin soodushindu ja vaatan toidukappidesse", r: -35, s: 6, fb: "Odavam, aga iga lõuna nõuab plaani." }
+        ], markus: ["22% tudengitest saab korraliku eine ülepäeviti ainult siis, kui keegi teine selle eest maksab. 5% ei saa seda üldse endale lubada.", E9] };
+      case 4:
+        if (st.flags.job === "kuller") return { title: "Tipptund enne eksamit", text: "Rakendus teatab: neljapäeva õhtul on lumetorm ja tellimuste eest makstakse rohkem. Reedel on eksam.",
+          opts: [
+            { l: "Sõidan õhtu läbi", next: 50, nextLabel: "Tormiõhtu tellimused", m: -10, s: 6, sub: "Kulleritasu tuleb järgmise väljamaksega." },
+            { l: "Jään koju õppima", s: 2 }
+          ] };
+        if (st.flags.job === "none") return { title: "Tööamps", text: "Tööampsude rakendus pakub neljapäevaks 8-tunnist vahetust laos, 6,35 €/h. Reedel on eksam.",
+          opts: [
+            { l: "Võtan ampsu", next: 49, nextLabel: "Tööamps laos 14.01", m: -10, s: 5, sub: "Tasu laekub nädala jooksul pärast tööd, siin arvestatud järgmise kuu algusesse." },
+            { l: "Õpin eksamiks", m: 3, s: 2 }
+          ] };
+        return { title: "Kolleeg palub vahetust vahetada", text: "„Kuule, kas saaksid neljapäeval minu vahetuse omale võtta? Mul on arsti aeg.“ Neljapäev on eksami eelõhtu.",
+        opts: [
+          { l: "Nõustun", m: -10, s: 5, set: { helped: 1 }, fb: "Kolleeg jääb sulle võlgu. Eksamiks jääb üks õhtu vähem." },
+          { l: "Keeldun, mul on eksam", s: 2, fb: "Ta saab aru. Ebamugav on ikka." }
+        ] };
+      case 5: return { title: "Eksam", text: "Kell 10 on eksam aines, milleks oled õppinud vahetuste vahel. Võid minna või jätta selle järgmisele eksamiajale.",
+        opts: [
+          { l: "Lähen eksamile", s: 6, sub: "Tulemus sõltub sellest, kui hästi sa jõudsid õppida (õpingud vähemalt 60).", run: s => { if (s.m >= 60) { s.flags.passed = 1; s.s = Math.max(0, s.s - 5); } else { s.flags.retake = 1; s.m = Math.max(0, s.m - 5); } }, fb: s => s.flags.passed ? "Eksam on sooritatud." : "Eksam jäi sooritamata. Kordussooritus on 22. jaanuaril." },
+          { l: "Jätan järgmisele eksamiajale", m: -5, s: -2, set: { retake: 1 }, fb: "Kordussooritus on 22. jaanuaril. Täna on kergem, hiljem raskem." }
+        ] };
+      case 6: return { title: "Kommunaalarve", text: "Tuli jaanuari kommunaalarve. Sinu osa on 90 €, maksetähtaeg on 20. jaanuar.",
+        opts: [
+          { l: "Maksan kohe", r: -90, s: -2 },
+          { l: "Maksan tähtajal, 20. jaanuaril", s: 1, sub: "Raha võetakse 20.01.", sched: [{ at: 11, r: -90, label: "Kommunaalarve" }] },
+          { l: "Lükkan edasi", s: -1, sub: "Arve tuleb hiljem tagasi koos viivisega.", set: { lateBill: 1 }, sched: [{ at: 25, r: -95, s: 5, label: "Kommunaalarve koos viivisega", txt: "Kommunaalarve meeldetuletus: 90 € ja viivis." }] }
+        ] };
+      case 7: return { title: "Ema kutsub koju", text: "„Tule nädalavahetusel koju, ma teen süüa.“ Elroni sooduspilet Tartu–Valga–Tartu maksab 9 €.",
+        opts: evening(st, 7, [
+          { l: "Sõidan Valgamaale", out: true, r: -9, s: -8, set: { home: 1 }, run: s => { if (s.flags.hoidised) { const x = s.sched.find(y => y.at === 8 && !y.done && /toidupood/i.test(y.label)); if (x) { x.r += 10; x.label += ", hoidistega odavam"; } } }, fb: s => s.flags.hoidised ? "Ema paneb kaasa ka hoidiseid. Järgmine poeskäik on 10 € odavam." : "Üks päev, kus keegi teine teeb süüa." },
+          { l: "Jään Tartusse õppima", m: 5, s: 2 },
+          J(st).shift ? { l: st.flags.job === "kuller" ? "Sõidan pühapäeval rohkem" : "Võtan pühapäeval lisavahetuse", next: J(st).shift, nextLabel: "Lisavahetus 17.01", s: 8, sub: "Raha tuleb järgmise palgaga.", fb: "Palk tuleb alles 10. veebruaril. Täna sellest abi pole." } : null
+        ].filter(Boolean)) };
+      case 8: return { title: "Vend küsib laenu", text: "Noorem vend kirjutab: „Tšau, kas sul on hetk?“ „Kas sa saad mulle laenata 50 euri? Mul trennirahad vaja maksta. Märtsis saan tagasi maksta.“",
+        opts: [
+          { l: "Teen sulle ülekande 50 €", r: -50, s: 2, recv: { label: "Vend lubas märtsis tagasi maksta", amt: 50 } },
+          { l: "Laenan 20 €", r: -20, s: 5, recv: { label: "Vend lubas märtsis tagasi maksta", amt: 20 }, fb: "Rohkem sul lihtsalt ei ole." },
+          { l: "Ütlen, et ei saa", s: 7, fb: "Ta ütleb, et saab aru. Sa ei ole kindel, et ta saab." }
+        ], markus: ["Kui kodust toetust ei tule, saab tudengist sageli hoopis ise pere turvavõrk. Iga euro, mis koju läheb, on euro vähem enda kuuks.", null] };
+      case 9:
+        if (st.flags.job === "kuller") return { title: "Rakendus muutis tasusid", text: "Kulleriplatvorm teatab: alates veebruarist on lühikeste tellimuste baastasu väiksem. Sama raha eest tuleb sõita rohkem.",
+          opts: [
+            { l: "Sõidan veebruaris rohkem", m: -6, s: 4, fb: "Rohkem tunde rattal, vähem tunde raamatu taga." },
+            { l: "Leppin väiksema tasuga", next: -40, nextLabel: "Platvormi tasud langesid", s: 3 },
+            { l: "Otsin kõrvale teist tööd", s: 5, fb: "Saadad kaks avaldust. Vastuseid pole veel." }
+          ], markus: ["Platvormid ei avalda, kui palju kuller tunnis teenib. Tasu sõltub kaugusest, ilmast, nõudlusest ja kampaaniatest ning muutub tellimuse kaupa."] };
+        if (st.flags.job === "none") return { title: "Uus kuulutus", text: "Kohvik kesklinnas otsib veebruarist teenindajat, 2 × 10 h nädalas, 7,50 €/h. Kandideerijaid on palju.",
+          opts: [
+            { l: "Kandideerin", s: 3, run: (s, R) => { if (R() < 0.35) { s.flags.febJob = 1; s.future.push({ label: "Tööleping kohvikus veebruarist: esimene palk märtsis", amt: null }); } }, fb: s => s.flags.febJob ? "Sind kutsutakse proovipäevale ja võetakse tööle. Esimene palk tuleb alles märtsis." : "Vastus tuleb kahe päeva pärast: valiti keegi teine." },
+            { l: "Ei jaksa enam kandideerida", s: 5 }
+          ] };
+        return { title: "Veebruari graafik", text: `${J(st).name === "Kohvik" ? "Kohvik" : J(st).name === "Toidupoe kassa" ? "Pood" : "Ladu"} pani veebruari graafiku üles. Sinu vahetused langevad teisipäevadele, kui sul on seminarid.`,
+        opts: [
+          { l: "Nõustun graafikuga", s: 3, m: -8, fb: "Seminarid jäävad vahele. Konspekti saad sõbralt." },
+          { l: "Palun graafikut muuta", sub: "Oleneb, kas keegi on valmis vahetama.", run: s => { if (s.flags.helped) { s.s = Math.min(100, s.s + 2); } else { s.s = Math.min(100, s.s + 4); s.next.push({ label: "Üks veebruari vahetus jäi ära", amt: -J(s).shift }); } }, fb: s => s.flags.helped ? "Kolleeg, kellele eelmisel nädalal appi läksid, vahetab sinuga." : "Ühe vahetuse said ära anda. Selle võrra jääb järgmine palk väiksemaks." }
+        ] };
+      case 10: return { title: "Magad loengus", text: "Juba kolmas kord sel nädalal. Õppejõud vaatab sinu poole.",
+        opts: [
+          { l: "Energiajook ja edasi", r: -3, s: 6 },
+          J(st).shift ? { l: st.flags.job === "kuller" ? "Ei sõida homme" : "Jätan homse vahetuse vahele", next: -J(st).shift, nextLabel: "Vahelejäetud vahetus 20.01", s: -6, sub: "Järgmine palk jääb väiksemaks." } : null,
+          { l: "Jätan seminari vahele ja magan", m: -10, s: -3 }
+        ].filter(Boolean), markus: ["40% tudengitest tunneb õpingute pärast pidevalt stressi. 23% jaoks on pidev stressiallikas õppimise ja muu elu tasakaal.", E9] };
+      case 11: return { title: "Mis plaanid suveks on?", text: "Sõbrad leidsid soodsa pakkumise: juuli lõpus 4 päeva Poolas, lennud ja majutus kokku 300 € inimese kohta. Pakkumine kehtib nädala lõpuni. „Tuled ka?“",
+        opts: [
+          { l: "Broneerin ja maksan kohe", r: -300, s: -8, set: { trip: 1 }, fb: "Esimest korda üle pika aja on midagi, mida oodata." },
+          { l: "Broneerin osamaksetega", r: -100, s: -5, set: { trip: 1 }, sub: "100 € nüüd, ülejäänud 200 € kevadel.", future: { label: "Suvereisi ülejäänud osa kevadel", amt: -200 }, fb: "Reis on kirjas. Kevadel tuleb see ülejäänud 200 € kuskilt leida." },
+          { l: "Suvel töötan täiskohaga, et sügiseks puhver tekiks", s: 3, fb: "Mõistlik plaan. Sõbrad saadavad juulis pilte Poolast." },
+          { l: "Ütlen, et sel aastal ei saa", s: 6, fb: "„Järgmine kord siis,“ kirjutavad nad. Sa ei ole kindel, kas järgmine kord on parem." }
+        ] };
+      case 12: return { enter: 3, enterLabel: "Sülearvuti läks katki. Esimene mõte: millest ma selle maksan?", title: "Sülearvuti ekraan läks katki", text: "Kukkus kotist. Ekraani vahetus maksab umbes 120 €. Kodutöö tähtaeg on reedel.",
+        opts: [
+          { l: "Lasen parandada", r: -120 },
+          { l: "Ostan uue järelmaksuga", r: -25, s: 1, sub: "25 € kuus, veel 4 kuud", future: { label: "Arvuti järelmaks, 4 makset × 25 €", amt: -100 } },
+          { l: "Kasutan raamatukogu arvuteid", s: 4, set: { noLaptop: 1 }, fb: "Raamatukogu on avatud kuni 21. Pärast vahetust jõuad sinna harva." },
+          { l: "Teen kõik telefonis", m: -10, s: 1, set: { noLaptop: 1 } }
+        ], markus: ["9% tudengitest ei saa endale lubada vajalikke õppevahendeid, näiteks sülearvutit, ja keegi teine ei saa seda nende eest maksta.", E9] };
+      case 13:
+        if (F.retake && !F.passed) return { title: "Kordussooritus", text: "Täna on eksami kordussooritus. Kui see ei õnnestu, kandub aine kevadesse.",
+          opts: [
+            { l: "Õpin öö läbi ja lähen", s: 8, run: s => { s.m = Math.min(100, s.m + 6); if (s.m >= 55) s.flags.passed = 1; else s.m = Math.max(0, s.m - 8); }, fb: s => s.flags.passed ? "Läks läbi. Napilt." : "Ei läinud läbi. Aine kandub kevadesse." },
+            { l: "Lähen nii nagu olen", s: 5, run: s => { if (s.m >= 55) s.flags.passed = 1; else s.m = Math.max(0, s.m - 8); }, fb: s => s.flags.passed ? "Läks läbi." : "Ei läinud läbi. Aine kandub kevadesse." },
+            { l: "Loobun, võtan aine kevadel uuesti", m: -8, s: -4 }
+          ] };
+        return { title: "Sõber kutsub kinno", text: "Eksam on tehtud. Sõber kirjutab: „Kinno täna? 7 euri pilet“",
+          opts: evening(st, 13, [ { l: "Lähen", out: true, r: -7, s: -5 }, { l: "Ütlen, et ei saa", s: 3 } ]) };
+      case 14: return { title: "Semestri lõpetamise pidu", text: "Kursus tähistab sessi lõppu. Pilet ja paar jooki teeb kokku umbes 30 €.",
+        opts: evening(st, 14, [
+          { l: "Lähen", out: true, r: -30, s: -8 },
+          { l: "Lähen peole, aga olen kaine", out: true, r: -15, s: -4, sub: "Pilet ja paar alkoholivaba jooki.", fb: "Keegi ei küsi. Sa ise mõtled sellele terve õhtu." },
+          { l: "Jään koju", s: 4 }
+        ]), markus: ["17% tudengitest ei saa endale lubada regulaarset tasulist vaba aja tegevust: kino, teatrit ega sporti.", E9] };
+      case 15: return { title: "Külmkapp on tühjem kui arvasid", text: F.food === 25 ? "Pärast pidu tulid sõbrad sinu juurde ja jäid hommikuni. Hommikusöök tehti sinu toidust. Pühapäeva õhtul on külmkapis pool sibulat ja ketšup, nädal on alles alguses." : "Pärast pidu tulid sõbrad sinu juurde ja jäid hommikuni. Hommikusöök tehti sinu toidust. Nädal on alles alguses, aga külmkapp on arvatust tühjem.",
+        opts: [
+          { l: "Ostan juurde", r: F.food === 45 ? -10 : -20 },
+          { l: "Lähen hilisõhtul toidukapi juurde", s: 5, sub: "Lähim kapp on Karlovas, Tähe ja Eha tänava nurgal. Võtta võib igaüks.", fb: "Kapi juures on veel kümmekond inimest. Saad leiba ja jogurtit." },
+          { l: "Söön lihtsalt vähem", s: 5, m: -3 }
+        ], markus: ["Tartus on päästetud toidu jaoks viis kappi. Hilisõhtul ootab nende juures tavaliselt paarkümmend inimest.", [["Foodsharing Tartu: toidukapid", "https://www.foodsharing.ee/tartu.html"]]] };
+      case 16:
+        if (st.flags.job === "none") return { title: "Palavik", text: "Hommikul on 38,5. Rühmatöö tähtaeg läheneb.",
+          opts: [ { l: "Jään voodisse", s: -4, m: -4 }, { l: "Teen ikkagi rühmatööd", s: 8 } ] };
+        if (st.flags.job === "kuller") return { title: "Palavik", text: "Hommikul on 38,5. Kullerina haigushüvitist ei saa: kui ei sõida, ei teeni.",
+          opts: [
+            { l: "Sõidan haigena", s: 18 },
+            { l: "Jään koju", next: -J(st).shift * 2, nextLabel: "Haigena sõitmata päevad", s: -2 }
+          ] };
+        return { title: "Palavik", text: `Hommikul on 38,5. Homme on ${J(st).shiftH}-tunnine ${st.flags.job === "ladu" ? "öövahetus" : "vahetus"}.`,
+        opts: [
+          { l: "Lähen haigena tööle", s: 20 },
+          { l: "Jään koju", next: -J(st).shift, nextLabel: "Haiguse tõttu vahele jäänud vahetus", s: -2, sub: "Haiguslehe esimesed päevad on tasustamata." },
+          { l: "Palun kolleegil vahetada", s: 4, set: { owe: 1 }, sub: "Pead tema vahetuse hiljem ära tegema." }
+        ], markus: ["Haiguslehe kolm esimest päeva on Eestis töötaja omavastutusel. Neid ei hüvita keegi.", ["Tervisekassa, haigushüvitis", "https://tervisekassa.ee/en/people/benefits-provided-health-insurance-fund/sickness-benefit"]] };
+      case 17: {
+        // Valikud sõltuvad Jaagupi seisust selle päeva alguses
+        const o = [];
+        if (st.s < 80) o.push({ l: "Teen öösel valmis", s: F.noLaptop ? 12 : 8, m: 3, sub: F.noLaptop ? "Ilma arvutita on see eriti raske." : "" });
+        if (st.m >= 50) o.push({ l: "Otsin õppejõuga individuaalse kompromissi", s: 10, m: -5, sub: "Õppejõud on valmis rääkima, sest seni oled hästi hakkama saanud." });
+        else o.push({ l: "Ütlen rühmale, et ei jõua", m: -6, s: -2, fb: "Rühm saab aru. Hinne tuleb kõigile sama." });
+        if (st.s >= 60) o.push({ l: "Ignoreerin rühma sõnumeid", s: 15, m: -10, fb: "Telefon piiksub terve õhtu. Sa ei vasta. Homme on veel raskem." });
+        if (st.money >= 30) o.push({ l: "Maksan rühmakaaslasele, et ta teeks minu osa ära", r: -30, s: -5, m: -8, sub: "Töö saab tehtud, aga sina sellest midagi ei õpi. Kui see välja tuleb, on tagajärjed tõsised.", fb: "Rühmakaaslane võtab raha vastu. Kumbki ei räägi sellest rohkem." });
+        return { title: "Rühmatöö", text: "Rühmatöö tähtaeg on homme. Sinu osa jäi palaviku pärast pooleli ja rühm küsib, kus see on.", opts: o };
+      }
+      case 18: return { enter: 5, enterLabel: "Korterikaaslane kolib välja ja üürileping on sinu nimel.", title: "Korterikaaslane kolib välja", text: "Korterikaaslane ütleb, et katkestab õpingud ja läheb tagasi kodukohta isa juurde tööle. „Ma lihtsalt ei jaksa enam, sorri.“ Üürileping on sinu nimel, nii et veebruari üür, 360 €, jääb kogu ulatuses sulle.",
+        opts: [
+          { l: "Otsin uue korterikaaslase", r: -90, s: 7, sub: "Kuulutus ja üleminekuks pool kuud üüri." },
+          { l: "Ütlen üürilepingu üles", r: -180, s: 10, sub: "Etteteatamise aja üür. Veebruaris tuleb uus koht leida.", set: { moving: 1 } },
+          { l: "Proovin saada ühikakohta", s: 1, sub: "Vabu kohti on vähe ja järjekord on pikk. Vastus tuleb paari päeva pärast.", run: (s, R) => {
+              if (R() < 0.15) { s.flags.dorm = 1; s.sched.push({ at: 20, r: -180, s: -8, label: "Üürilepingu lõpetamine (etteteatamise aja üür)", txt: "Üliõpilasküla pakkus kohta! Veebruarist maksab tuba 150 € kuus. Vana lepingu lõpetamiseks tuleb maksta etteteatamise aja üür." }); s.future.push({ label: "Veebruarist ühikatuba 150 € kuus (varem 180 €)", amt: -150 }); }
+              else s.sched.push({ at: 20, r: -90, s: 10, label: "Hilinenud korterikaaslase otsing", txt: "Ühikast kohta ei tulnud. Nüüd tuleb korterikaaslane kiiresti leida: kuulutus ja pool kuud üüri." });
+            }, fb: "Taotlus on sees. Nüüd jääb ainult oodata." }
+        ], markus: ["Ühel aastal sai Tartu Ülikooli ühiselamutes koha vaid kolmandik soovijatest. 550 tudengit jäi ilma."] };
+      case 19: return { title: "Kevadsemestri õppetoetus", text: "Tuleb teade: kevadsemestri vajaduspõhise õppetoetuse taotlus tuleb esitada. Vaja on dokumente ja pool õhtut.",
+        opts: [
+          { l: "Täidan kohe ära", s: 1, set: { aidApplied: 1 }, sub: "Toetus laekub veebruaris.", fb: "Taotlus on esitatud. Kevadsemestri õppetoetus, 150 €, laekub veebruaris koos järgmise palgaga. Näed seda pangas jaotises „Järgmine palk“." },
+          { l: "Teen seda hiljem", set: { lateAid: 1 }, sched: [{ at: 27, r: 0, s: 4, label: "Õppetoetuse taotlus jäi hiljaks", txt: "Märkasid, et õppetoetuse taotlus jäi hiljaks. Veebruari toetus hilineb." }], sub: "Kui jääb hiljaks, hilineb ka toetus.", fb: "Hiljem tuleb meelde liiga hilja. Veebruari toetus tuleb kuu võrra hiljem." }
+        ] };
+      case 20: return { title: "Elektriarve", text: "Külm jaanuar ajas börsihinna üles. Korteri elektriarve on peaaegu kaks korda suurem kui detsembris. Sinu osa on 45 €.",
+        opts: [
+          { l: "Maksan kohe", r: -45 },
+          { l: "Palun vanematelt abi", s: 8, fb: "Ema maksab. Te mõlemad teate, et see raha oli tal mujale mõeldud." },
+          { l: "Maksan hiljem", s: 3, sub: "Arve tuleb tagasi koos viivisega.", sched: [{ at: 27, r: -50, s: 4, label: "Elektriarve koos viivisega", txt: "Elektriarve meeldetuletus koos viivisega." }] }
+        ], markus: ["Jaanuarist langevad Eleringi tasud, mis vähendab keskmise majapidamise elektriarvet alla euro võrra kuus. Eelmise aasta jaanuaris tõusis elektri börsihind aga detsembriga võrreldes umbes 90%. Talvel otsustab arve suuruse ilm, mitte tasud.", [["Konkurentsiamet, energiaturgude ülevaade, jaanuar 2026", "https://www.konkurentsiamet.ee/media/1834/download"]]] };
+      case 21:
+        if (st.money >= 150) return { title: "Palgani 11 päeva", text: `Kontol on ${KL.fmt(st.money)} €. Paned kokku, mis veel ees ootab, ja tundub, et sel kuul võib raha jätkuda. Talvesaapad lasevad aga vett läbi.`,
+          opts: [
+            { l: "Ostan uued talvesaapad", r: -60, s: -4 },
+            { l: "Parandan vanad ära", r: -15, s: 2 },
+            { l: "Kannan veel kuu aega vanu", s: 5, fb: "Märjad sokid iga päev. Aga raha jääb alles." }
+          ] };
+        return { title: "Raha saab otsa", text: `Kontol on ${KL.fmt(st.money)} €. Palgani on veel 11 päeva.`,
+        opts: [
+          { l: "Taotlen õppelaenu", s: 4, sub: "Tagastad pärast õpinguid, intressi maksad kuni 5%. Pank otsustab mõne päevaga.", set: { loan: 1 }, future: { label: "Õppelaen 800 € laekub veebruaris, tagasimaksed pärast õpinguid", amt: null }, fb: "Pank vastab, et raha laekub kõige varem veebruaris. Selle kuu muret see ei lahenda." },
+          { l: "Küsin sõbralt laenu", r: 80, s: 5, set: { friendLoan: 1 }, sub: "Sõber saab anda 80 €. Lubad palgapäeval tagasi maksta.", next: -80, nextLabel: "Laen sõbrale tagasi", fb: "Sõber kannab raha üle kohe. Ebamugav on ikka." },
+          hasBoss(st) ? { l: "Küsin ülemuselt palgaettemaksu", r: 100, s: 5, set: { advance: 1 }, next: -100, nextLabel: "Palgaettemaks" } : null,
+          { l: "Elan nuudlitega palgani", s: 12 }
+        ].filter(Boolean), markus: ["Õppelaenu intressist maksab tudeng kuni 5%, ülejäänu katab riik. Ometi võtab õppelaenu ainult 4% tudengitest.", ["Haridus- ja Teadusministeerium; Praxis, EUROSTUDENT 9", "https://www.hm.ee/korgharidus-ja-teadus/korgharidus/oppelaen"]] };
+      case 22:
+        if (F.owe) return { title: "Lubatud vahetus", text: "Täna on vahetus, mille lubasid kolleegi eest ära teha, kui ta sinu oma võttis. Pühapäev, 10 tundi.",
+          opts: [
+            { l: "Lähen, ma lubasin", next: J(st).shift, nextLabel: "Lisavahetus 31.01", s: 10 },
+            { l: "Ütlen ära", s: 6, fb: "Kolleeg on pahane. Järgmine kord vahetab ta kellegi teisega." }
+          ] };
+        if (st.flags.job === "kuller") return { title: "Pühapäeva tipptund", text: "Rakendus: „Täna õhtul on tellimusi palju, sõida ja teeni rohkem.“ Väljas on −12 kraadi.",
+          opts: [
+            { l: "Sõidan", next: J(st).shift, nextLabel: "Pühapäeva tellimused", s: 9, sub: "Kulleritasu tuleb järgmise väljamaksega." },
+            { l: "Puhkan", s: -7, fb: "Esimene päev üle mitme nädala, kui sa ei pea kuhugi minema." }
+          ] };
+        if (st.flags.job === "none") return { title: "Tööamps", text: st.flags.febJob ? "Uus töö algab veebruaris. Tööampsude rakendus pakub täna 6-tunnist vahetust poe laos, 7,00 €/h." : "Tööampsude rakendus pakub täna 6-tunnist vahetust poe laos, 7,00 €/h.",
+          opts: [
+            { l: "Võtan ampsu", next: 41, nextLabel: "Tööamps 31.01", s: 7, sub: "Tasu laekub mõne päeva pärast, siin arvestatud järgmise kuu algusesse." },
+            { l: "Puhkan", s: -5 }
+          ] };
+        return { title: "Pühapäevane lisavahetus", text: `${J(st).boss} kirjutab: „Keegi jäi haigeks. Kas saad täna tulla?“`,
+          opts: [
+            { l: "Lähen", next: J(st).shift, nextLabel: "Lisavahetus 31.01", s: 10, sub: "Raha tuleb järgmise palgaga." },
+            { l: "Puhkan", s: -7, fb: "Esimene päev üle mitme nädala, kui sa ei pea kuhugi minema." }
+          ] };
+      case 23:
+        if (st.flags.job === "kuller" || st.flags.job === "none") return { title: "Kevadsemester algab", text: st.flags.job === "kuller" ? "Täna avaneb ainetele registreerimine. Kullerina saad ise valida, millal sõidad, aga iga loeng on tund, mil ei teeni." : "Täna avaneb ainetele registreerimine. Aega on, raha mitte.",
+          opts: [
+            { l: "Valin ained huvi järgi", m: 6, s: -2 },
+            { l: "Võtan väiksema koormuse", m: -5, fb: "Väiksem koormus võib mõjutada õppetoetuse saamist. Tasub üle küsida." },
+            st.flags.job === "kuller" ? { l: "Lõpetan sõitmise ja keskendun õpingutele", m: 10, s: -6, set: { quit: 1 }, sub: "Kulleril etteteatamisaega pole. Märtsist jääb sissetulekuks ainult õppetoetus.", future: { label: "Kullertöö lõpetatud: märtsist jääb alles õppetoetus 150 € kuus", amt: null }, fb: "Kustutad rakenduse telefonist. Kergem ja hirmsam korraga." } : { l: "Kandideerin raamatukokku osalise ajaga tööle", s: 4, set: { libjob: 1 }, fb: "Vastus tuleb kahe nädala pärast." }
+          ] };
+      case 23: return { title: "Kevadsemester algab", text: "Täna avaneb ainetele registreerimine. Huvitavamad seminarid on hommikuti, kui sul on vahetused.",
+        opts: [
+          { l: "Valin ained töö järgi", m: -6, s: -3 },
+          { l: "Valin ained huvi järgi ja palun graafikut muuta", s: F.helped ? 2 : 6, fb: s => s.flags.helped ? "Kolleeg aitab jälle. Sobib." : "Graafik jääb paika. Mõnikord pead kiirustama otse loengust tööle." },
+          { l: "Võtan väiksema koormuse", m: -5, fb: "Väiksem koormus võib mõjutada õppetoetuse saamist. Tasub üle küsida." },
+          { l: "Tulen töölt ära ja keskendun õpingutele", m: 10, s: -2, set: { quit: 1 }, sub: "Etteteatamisaeg on 30 päeva. Märtsist jääb sissetulekuks ainult õppetoetus.", future: { label: "Töölt lahkumine: märtsist palka ei tule, alles jääb õppetoetus 150 € kuus", amt: null }, fb: "Kirjutad juhatajale. Kergendus ja hirm tulevad korraga." }
+        ] };
+      case 24: return { title: "Kohting", text: "Sa oled paar nädalat ühe tüdrukuga kirjutanud. Ta küsib: „Kas teisipäeva õhtul saame kokku?“ Õhtusöök ja kino teeks kahe peale umbes 70 €.",
+        opts: evening(st, 24, [
+          { l: "Viin ta välja: õhtusöök ja kino", out: true, r: -70, sub: "Kas õhtu läheb hästi, selgub alles kohapeal.", run: (s, R) => { if (R() < 0.5) { s.s = Math.max(0, s.s - 12); s.flags.dateGood = 1; } else { s.s = Math.min(100, s.s + 6); } }, fb: s => s.flags.dateGood ? "Õhtu läks hästi. Esimest korda üle kuu aja ei mõelnud sa terve õhtu rahale." : "Ta oli tore, aga midagi ei klappinud. 70 € on läinud ja kodus mõtled, kas oli seda väärt." },
+          { l: "Pakun jalutuskäiku ja kohvi", r: -8, s: -2, fb: "Ta on nõus. Ütleb naerdes, et järgmine kord võiks kuhugi päriselt minna." },
+          { l: "Lükkan palgapäeva järgi", s: 4, fb: "Ta ütleb, et olgu. Sa ei tea, kas ta veel kirjutab." }
+        ]) };
+      case 25:
+        if (st.money < 60) return { title: "Palgani 7 päeva", text: `Külmkapp on tühi ja nädala toidupood on juba tehtud. Kontol on ${KL.fmt(st.money)} €.`,
+          opts: [
+            { l: "Lähen toidukapi juurde", s: 5, sub: "Lähim kapp on Karlovas, Tähe ja Eha tänava nurgal." },
+            { l: "Laenan sõbralt 20 €", r: 20, next: -20, nextLabel: "Laen sõbralt", s: 3 },
+            { l: "Ostan kõige odavamat", r: -15, s: 6 }
+          ] };
+        return { title: "Palgani 7 päeva", text: `Külmkapp on tühi. Kontol on ${KL.fmt(st.money)} € ja palgani on veel nädal.`,
+          opts: [
+            { l: "Teen korraliku poeskäigu", r: -30, s: -3 },
+            { l: "Ostan ainult hädavajaliku", r: -12, s: 2 },
+            { l: "Lähen toidukapi juurde ja hoian raha alles", s: 5 }
+          ] };
+      case 26:
+        if (F.hare && F.caught) return { enter: 3, enterLabel: "Bussi tulevad kontrolörid. Kõik vaatavad.", title: "Piletikontroll", text: "Bussi tulevad kaks kontrolöri. Piletit sul ei ole. Trahv on 20 €.",
+          opts: [
+            { l: "Maksan kohe", r: -20, s: 5 },
+            { l: "Maksan arve järgi hiljem", next: -25, nextLabel: "Sõidutrahv (arve)", s: 6 }
+          ] };
+        if (F.dateGood) return { title: "Pooleldi naljaga", text: "Pärast kohtingut olete iga päev kokku saanud. Õhtul räägib ta, et tema õde abiellus ülikooli ajal ja sai seejärel suuremat õppetoetust, sest vanemate sissetulekut enam ei arvestatud. Siis naerab: „Kas meie ka?“",
+          opts: [
+            { l: "Esitame abiellumisavalduse", r: -120, s: -4, sub: "Riigilõiv 70 € ja abielu sõlmimise teenustasu 50 €. Abielu sõlmitakse kõige varem kuu aja pärast.", set: { married: 1 }, future: { label: "Abielu märtsis: sügisest arvestatakse õppetoetuse taotlemisel vanemate asemel abikaasa sissetulekut. Toetus võib tõusta 150 eurolt kuni 440 euroni.", amt: null }, fb: "Kumbki ei tea päris täpselt, kas see oli nali. Avaldus on igatahes sees." },
+            { l: "Naerame selle üle", s: -3, fb: "Hea nali. Aga mõte jääb kummitama." },
+            { l: "Ütlen, et see on liiga vara", s: 2, fb: "Ta noogutab. Natuke on tal kahju, natuke on tal kergem." }
+          ], markus: ["Kuni 24-aastase vallalise tudengi vajaduspõhise õppetoetuse puhul arvestatakse vanemate sissetulekut, abielus tudengi puhul abikaasa oma. Abielu sõlmitakse Eestis kõige varem kuu aega pärast avalduse esitamist.", ["Õppetoetuste ja õppelaenu seadus", ""]] };
+        return { title: "Tavaline neljapäev", text: st.flags.job === "none" ? "Loengud ja raamatukogu. Õhtu on vaba, aga raha pole." : st.flags.job === "kuller" ? "Loengud, raamatukogu, õhtul sõit. Hommikul jõuad kodus kohvi teha või ostad automaadist." : "Loengud, raamatukogu, õhtul vahetus. Hommikul jõuad kodus kohvi teha või ostad automaadist.",
+          opts: [ { l: "Teen termose kaasa", s: 1 }, { l: "Ostan automaadist", r: -2, s: -2 } ] };
+      case 27: return { title: "Õpperühm", text: "Kursusekaaslased panevad kevadsemestriks kokku õpperühma. Esimene kokkusaamine on täna õhtul kohvikus Raekoja platsi lähedal.",
+        opts: evening(st, 27, [
+          { l: "Lähen kohale", out: true, r: -4, m: 6, s: -3, sub: "Tee või kohv kohvikus." },
+          { l: "Liitun videokõnega", m: F.noLaptop ? 2 : 4, s: F.noLaptop ? 3 : 0, sub: F.noLaptop ? "Telefoni väikeselt ekraanilt on raske kaasa teha." : "Tasuta, aga eemalt jääd veidi kõrvale." },
+          { l: "Jätan vahele ja puhkan", s: -4, fb: "Õhtu üksi kodus. Rühmavestlusse tulevad pildid kohvikust." }
+        ]) };
+      case 28:
+        if (F.quit && st.flags.job === "kuller") return { title: "Viimane väljamakse", text: "Rakendus saadab viimase nädala aruande. Konto on suletud, tagasi saab tulla iga hetk.",
+          opts: [ { l: "Jään oma otsuse juurde", s: -3 }, { l: "Laen rakenduse uuesti alla", s: 3, set: { quit: 0 }, fb: "Rakendus on tagasi. Ka külm." } ] };
+        if (st.flags.job === "kuller" || st.flags.job === "none") return { title: "Kohvik otsib töötajat", text: st.flags.job === "kuller" ? "Kohvik kesklinnas otsib märtsist teenindajat, 2 × 10 h nädalas, 7,50 €/h. Kindel graafik ja palk, aga vähem vabadust." : "Kohvik kesklinnas otsib märtsist teenindajat, 2 × 10 h nädalas, 7,50 €/h.",
+          opts: [
+            { l: "Kandideerin", s: 3, run: (s, R) => { if (R() < 0.35) { s.flags.marchJob = 1; s.future.push({ label: "Tööleping kohvikus märtsist", amt: null }); } }, fb: s => s.flags.marchJob ? "Kutse proovipäevale. Märtsist on sul kindel palk." : "Vastus tuli kiiresti: valiti keegi teine." },
+            { l: "Ei kandideeri", s: 1 }
+          ] };
+        if (F.quit) return { title: "Viimased vahetused", text: "Juhataja kutsub su kõrvale: „Mul on kahju, et lähed. Kui jääd, teen sulle graafiku, mis loengutega ei kattu.“",
+          opts: [
+            { l: "Jään siiski tööle", s: 3, set: { quit: 0 }, fb: "Raha on alles. Aga kas ka aeg õppimiseks, selgub alles kevadel." },
+            { l: "Lähen ikkagi ära", s: -2, fb: "Märtsist algab elu 150 euroga kuus. Õpingud on nüüd esikohal." },
+            { l: "Kandideerin raamatukokku osalise ajaga tööle", s: 4, set: { libjob: 1 }, fb: "Raamatukogus saaks vahetuste vahel ka õppida. Vastus tuleb kahe nädala pärast." }
+          ] };
+        return { title: "Täiskohaga leping", text: `${J(st).boss}: „Sa oled hea töötaja. Kas tahaksid täiskohaga tulla? Kätte jääks umbes ${J(st).full} € kuus.“ Siis loengutesse enam ei jõuaks.`,
+        opts: [
+          { l: "Võtan vastu", m: -40, s: -4, set: { full: 1 }, fb: "Esimest korda pärast pikka aega ei pea sa järgmist kuud kartma. Ülikool jääb pooleli." },
+          { l: "Võtan vastu, aga võtan akadeemilise puhkuse", m: -20, s: -6, set: { academic: 1 }, sub: "Ülikoolikoht jääb kuni aastaks alles. Õppetoetust puhkuse ajal ei maksta.", future: { label: `Akadeemiline puhkus kuni aasta: ülikoolikoht jääb alles, täiskoha palk umbes ${J(st).full} € kuus, õppetoetust ei maksta`, amt: null }, fb: "Esitad õppeosakonnale avalduse. Õpingud jäävad pausile, mitte pooleli. Ravikindlustus tuleb nüüd töö kaudu, mitte ülikoolist." },
+          { l: "Keeldun", s: 4, fb: "Ütled ei. Kahtlus jääb." },
+          { l: "Küsin paindlikumat graafikut", s: 5, fb: "Juhataja lubab mõelda." }
+        ], markus: ["Eesti tudengitest jätab igal aastal õpingud pooleli umbes 14–15%."] };
+      case 29: return { title: "Järgmise kuu arved", text: "Pühapäeva õhtu. Paned kirja, mis veebruaris ees ootab.",
+        opts: [
+          { l: "Teen eelarve ja broneerin aja nõustaja juurde", s: -5, set: { advice: 1 }, fb: "Nõustaja aitab üle vaadata, milliseid toetusi veel taotleda saab." },
+          { l: "Ei jaksa sellele mõelda", s: 3 },
+          { l: "Kandideerin paremini makstud töökohale", s: 5, fb: "Vastus tuleb võib-olla kahe nädala pärast." }
+        ] };
+      case 30:
+        if (st.money < 0) return { title: "Palgani kaks päeva", text: `Konto on miinuses: ${KL.fmt(st.money)} €.`,
+          opts: [
+            { l: "Küsin sõbralt raha ja maksan palgast tagasi", r: Math.min(50, Math.ceil(-st.money)), next: -Math.min(50, Math.ceil(-st.money)), nextLabel: "Laen sõbralt", s: 6, sub: "Sõber saab laenata kuni 50 €." },
+            { l: "Ootan kaks päeva ära", s: 8 }
+          ] };
+        return { title: "Palgani kaks päeva", text: "Homme on viimane päev enne palka. Sõber kutsub kohvile.",
+          opts: [ { l: "Lähen", r: -3, s: -5 }, { l: "Jään koju", s: 2 } ] };
+    }
+  }
+};
+if (typeof module !== "undefined") module.exports = JAAGUP;
+
+/* ===== TELEFONIVAATE KASUTAJALIIDES: loeb mootori olekut, ise ei arvuta ===== */
+{
+const CHARS = { jaagup: JAAGUP };
+const SAVE = "saad-hakkama-telefon-v1";
+const scr = document.getElementById("scr");
+const live = document.getElementById("live");
+const crackEl = document.getElementById("crack");
+let C = null, st = null, view = "home";
+
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const eur = n => `${n > 0 ? "+" : ""}${KL.fmt(n)} €`;
+const sg = n => (n > 0 ? "+" : "−") + Math.abs(n);
+const cls = n => n < 0 ? "neg" : n > 0 ? "pos" : "zero";
+const GAME_URL = "https://claude.ai/artifact/EpLkV7NPzQ7Ahydi9qjAH6";
+const PAYDAY = 32; // 10.02 = mängupäev 32
+
+/* Kes kirjutab? Olukorra pealkiri → telefoni rakendus ja saatja.
+   chat = sõnum kontaktilt, notif = rakenduse teavitus, note = Jaagupi enda märge */
+const COL = { green: "#3F7D45", sea: "#2C6E8F", brick: "#C24A36", sun: "#B9822A", ink: "#20201E" };
+const NOTE = { k: "note", from: "Märkmed" };
+const WHO = {
+  "Kuu plaan": NOTE,
+  "Bussikaart lõppeb": { k: "bus", from: "Tartu buss", lead: "Sinu noore 30 päeva kaart aegub täna." },
+  "Kuidas söön sel kuul lõunat?": NOTE,
+  "Kolleeg palub vahetust vahetada": { k: "chat", from: "Mari (kohvik)", c: "green" },
+  "Eksam": { k: "cal", from: "Kalender", lead: "Eksam kell 10.00–12.00" },
+  "Kordussooritus": { k: "cal", from: "Kalender", lead: "Kordussooritus kell 10.00–12.00" },
+  "Kommunaalarve": { k: "notif", from: "E-arve" },
+  "Ema kutsub koju": { k: "chat", from: "Ema", c: "brick" },
+  "Vend küsib laenu": { k: "chat", from: "Kaspar (vend)", c: "green" },
+  "Veebruari graafik": { k: "chat", from: "Kohviku tiim", c: "sun", lead: "Veebruari graafik on üleval." },
+  "Magad loengus": NOTE,
+  "Mis plaanid suveks on?": { k: "chat", from: "Suvi 2027", c: "sea", sub: "grupivestlus", msgs: ["Leidsin pakkumise: juuli lõpus 4 päeva Poolas. Lennud ja majutus kokku 300 € inimese kohta.", "Pakkumine kehtib nädala lõpuni. Tuled ka?"] },
+  "Sülearvuti ekraan läks katki": NOTE,
+  "Sõber kutsub kinno": { k: "chat", from: "Taavi", c: "sea" },
+  "Semestri lõpetamise pidu": { k: "chat", from: "Kursus, 2. aasta", c: "sun", sub: "grupivestlus", lead: "Reedel sessi lõpu pidu! Kes tuleb?" },
+  "Külmkapp on tühjem kui arvasid": NOTE,
+  "Palavik": NOTE,
+  "Rühmatöö": { k: "chat", from: "Rühmatöö", c: "sea", sub: "grupivestlus", lead: "Kus sinu osa on? Tähtaeg on homme." },
+  "Korterikaaslane kolib välja": { k: "chat", from: "Siim (korterikaaslane)", c: "sun" },
+  "Kevadsemestri õppetoetus": { k: "notif", from: "Haridus- ja Noorteamet" },
+  "Elektriarve": { k: "notif", from: "E-arve" },
+  "Pühapäevane lisavahetus": { k: "chat", from: "Juhataja", c: "ink" },
+  "Lubatud vahetus": { k: "chat", from: "Juhataja", c: "ink" },
+  "Täiskohaga leping": { k: "chat", from: "Juhataja", c: "ink" },
+  "Viimased vahetused": { k: "chat", from: "Juhataja", c: "ink" },
+  "Kevadsemester algab": { k: "ois", from: "ÕIS" },
+  "Kohting": { k: "chat", from: "Liis", c: "brick" },
+  "Pooleldi naljaga": { k: "chat", from: "Liis", c: "brick" },
+  "Õpperühm": { k: "chat", from: "Kursus, 2. aasta", c: "sun", sub: "grupivestlus", lead: "Paneme kevadeks õpperühma kokku. Esimene kord täna õhtul Raekoja platsi lähedal. Tuled?" }
+};
+const who = cur => WHO[cur.title] || NOTE;
+
+// Tekst → järjestikused tükid: jutumärkides osa on sõnum, ülejäänu on taust
+function pieces(text) {
+  const out = []; const re = /„([^“]*)“/g; let last = 0, m;
+  while ((m = re.exec(text))) { const before = text.slice(last, m.index).trim(); if (before) out.push({ t: "ctx", x: before }); out.push({ t: "in", x: m[1] }); last = re.lastIndex; }
+  const rest = text.slice(last).trim(); if (rest) out.push({ t: "ctx", x: rest });
+  // „Ülemus kirjutab:“ jms on vestluses üleliigne
+  return out.map(p => p.t === "ctx" ? { ...p, x: p.x.split(/(?<=[.!?])\s+/).filter(s => !/:$/.test(s)).join(" ") } : p).filter(p => p.x);
+}
+function dayTime(d) { return `${7 + (d * 7) % 13}:${String((d * 23 + 4) % 60).padStart(2, "0")}`; }
+const WD = ["P", "E", "T", "K", "N", "R", "L"];
+const WDL = ["pühapäev", "esmaspäev", "teisipäev", "kolmapäev", "neljapäev", "reede", "laupäev"];
+const MON = ["jaanuar", "veebruar"];
+
+function save() { try { const { cur, ...rest } = st; localStorage.setItem(SAVE, JSON.stringify({ st: rest, view })); } catch (e) {} }
+function load() { try { const x = JSON.parse(localStorage.getItem(SAVE) || "null"); if (x && x.st && CHARS[x.st.cid]) return x; } catch (e) {} return null; }
+function clearSave() { try { localStorage.removeItem(SAVE); } catch (e) {} }
+
+function saturation() {
+  if (!st || !C) return 1;
+  const w = x => 0.45 * (100 - x.s) / 100 + 0.3 * x.m / 100 + 0.25 * Math.min(1, Math.max(0, x.money) / 400);
+  const a = w({ s: C.start.s, m: C.start.m, money: st.start ?? C.start.money }), b = w(st);
+  return Math.max(0, Math.min(1, b / a)) ** 1.6;
+}
+function mood() {
+  const on = !!(st && C && ["lock", "thread", "bank", "end", "markus"].includes(view));
+  document.documentElement.style.setProperty("--sat", (on ? saturation() : 1).toFixed(3));
+  crackEl.classList.toggle("on", !!(on && st.flags.cracked));
+}
+
+/* ---------- ühised osad ---------- */
+/* Telefoni olekuriba: kell, levi, aku. Aku = Jaagupi jõud (100 − stress). Puudutus avab ülevaate. */
+let cc = false, prevView = "thread";
+const energy = () => Math.max(0, 100 - st.s);
+function battery(e) {
+  const w = Math.max(1.5, 17 * e / 100);
+  return `<svg class="bat ${e <= 20 ? "low" : ""}" viewBox="0 0 27 13" aria-hidden="true"><rect x=".5" y=".5" width="22" height="12" rx="3.5" fill="none" stroke="currentColor" opacity=".45"/><rect x="2.5" y="2.5" width="${w.toFixed(1)}" height="8" rx="1.8" class="batfill"/><path d="M24.5 4.5v4c.9-.3 1.5-1.1 1.5-2s-.6-1.7-1.5-2z" fill="currentColor" opacity=".45"/></svg>`;
+}
+function gbar(theme) {
+  const e = energy();
+  return `<button class="sbar ${theme || "light"}" id="sbar" aria-expanded="${cc}" aria-label="Päev ${st.day} 30-st. Jõudu ${e} protsenti, õpingud ${st.m}. Ava ülevaade">
+    <span class="sbt">${dayTime(st.day)}</span>
+    <span class="sbr"><span class="sbday">Päev ${st.day}/30</span>
+      <svg viewBox="0 0 18 12" aria-hidden="true"><rect x="0" y="8" width="3" height="4" rx=".8" fill="currentColor"/><rect x="5" y="5.5" width="3" height="6.5" rx=".8" fill="currentColor"/><rect x="10" y="3" width="3" height="9" rx=".8" fill="currentColor"/><rect x="15" y="0" width="3" height="12" rx=".8" fill="currentColor" opacity=".35"/></svg>
+      <span class="sbm" aria-hidden="true"><svg viewBox="0 0 16 13"><path d="M1 2.2C3 1.2 5.6 1.3 8 2.6c2.4-1.3 5-1.4 7-.4v9.6c-2-.9-4.6-.8-7 .5-2.4-1.3-5-1.4-7-.5z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><path d="M8 2.6v9.6" stroke="currentColor" stroke-width="1.2"/></svg>${st.m}</span>
+      <span class="pct">${e}%</span>${battery(e)}</span></button>`;
+}
+function ccPanel() {
+  if (!cc) return "";
+  const x = KL.dateOf(st.day), e = energy();
+  const tl = Array.from({ length: 30 }, (_, i) => { const h = st.hist.find(q => q.day === i + 1); return `<i class="${i + 1 < st.day ? "past" : i + 1 === st.day ? "now" : ""}" style="${h ? `--s:${h.s}` : ""}"></i>`; }).join("");
+  const bar = (l, v, bad) => `<div class="ccrow"><span>${l}</span><b>${v}</b><span class="ccb"><i style="width:${v}%" class="${bad ? "bad" : ""}"></i></span></div>`;
+  return `<div class="cc" role="dialog" aria-label="Ülevaade">
+    <p class="ccd">${WDL[x.getDay()]}, ${x.getDate()}. ${MON[x.getMonth()]} · päev ${st.day}/30</p>
+    <div class="cctile"><span class="ccbig">${e}%</span><span>Jõudu alles${e <= 20 ? " · aku on tühjenemas" : ""}</span></div>
+    ${bar("Stress", st.s, st.s >= 70)}${bar(esc(C.m3), st.m, st.m < 40)}
+    <p class="ccl">30 päeva</p><div class="tl">${tl}</div>
+    <p class="cch">Raha näed pangarakendusest.</p>
+    <button class="ccx" id="ccx">Sulge</button></div>`;
+}
+const ICON = {
+  msg: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 4c4.7 0 8.5 3.1 8.5 7s-3.8 7-8.5 7c-1 0-2-.1-2.9-.4L5 19.5l1.2-3.4C4.5 14.8 3.5 13 3.5 11c0-3.9 3.8-7 8.5-7z"/></svg>`,
+  bank: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="2.5"/><path d="M3 10h18M7 15h4"/></svg>`,
+  mk: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="9" r="3.6"/><path d="M5 19.5c1.2-3.2 3.8-4.8 7-4.8s5.8 1.6 7 4.8"/></svg>`
+};
+function dock() {
+  const unseen = (st.mk || []).length - (st.mkSeen || 0);
+  const badge = n => n > 0 ? `<span class="badge" aria-label="${n} lugemata">${n}</span>` : "";
+  return `<nav class="dock" aria-label="Rakendused">
+    <button data-go="thread" ${view === "thread" ? 'aria-current="page"' : ""}><span class="ic">${ICON.msg}${badge(st.phase === "ask" && view !== "thread" ? 1 : 0)}</span><span>Täna</span></button>
+    <button data-go="bank" ${view === "bank" ? 'aria-current="page"' : ""}><span class="ic">${ICON.bank}</span><span>Pank</span></button>
+    <button data-go="markus" ${view === "markus" ? 'aria-current="page"' : ""}><span class="ic">${ICON.mk}${badge(unseen)}</span><span>Markus</span></button></nav>`;
+}
+function wire() {
+  scr.querySelectorAll("[data-go]").forEach(b => b.onclick = () => { if (b.dataset.go === "markus" && view !== "markus") prevView = view; cc = false; go(b.dataset.go); });
+  const sb = document.getElementById("sbar"); if (sb) sb.onclick = () => { cc = !cc; render(); const x = document.getElementById("ccx"); x && x.focus(); };
+  const cx = document.getElementById("ccx"); if (cx) cx.onclick = () => { cc = false; render(); };
+  if (cc && st && view !== "home") scr.insertAdjacentHTML("beforeend", ccPanel()), (document.getElementById("ccx").onclick = () => { cc = false; render(); });
+}
+// Küpsisevaba statistika (GoatCounter): ainult loendurid, mitte isikuandmed
+function track(path, title) {
+  try { if (window.goatcounter && window.goatcounter.count) window.goatcounter.count({ path, title: title || path, event: true }); } catch (e) {}
+}
+function trackOnce(key, path, title) { if (!st || !st.flags) return; st.flags.tk = st.flags.tk || {}; if (st.flags.tk[key]) return; st.flags.tk[key] = 1; track(path, title); }
+function go(v) { view = v; save(); render(); const f = scr.querySelector("[data-focus]"); f && f.focus({ preventScroll: true }); }
+function render() {
+  mood();
+  if (st && st.day && [5, 10, 15, 20, 25].includes(st.day)) trackOnce("d" + st.day, "paev-" + st.day, "Jõudis päevani " + st.day);
+  ({ home, pick, jobs, intro, lock, thread, bank, end, markus: markusView })[view]();
+  wire();
+}
+
+/* ---------- avaleht ja tutvustus ---------- */
+function home() {
+  const saved = load();
+  const nt = (app, when, l, amt, extra = "") => `<div class="hn" style="${extra}"><span class="ap"><span>${app}</span><span>${when}</span></span><span class="tx"><span>${l}</span>${amt ? `<span class="amt ${amt[0] === "+" ? "pos" : "neg"}">${amt}</span>` : ""}</span></div>`;
+  scr.innerHTML = `<div class="body hero">${WALL}
+    <div class="hero-in">
+      <p class="dt">pühapäev, 10. jaanuar</p>
+      <p class="clock" aria-hidden="true">7:42</p>
+      <div class="hnotes">
+        ${saved ? `<button class="hn hgo" id="cont"><span class="ap"><span>Saad hakkama?</span><span>nüüd</span></span><span class="tx"><span>Jätka: ${esc(CHARS[saved.st.cid].name)}, päev ${saved.st.day}/30</span><span class="arr" aria-hidden="true">→</span></span></button>` : '<button class="hn hgo" id="start"><span class="ap"><span>Saad hakkama?</span><span>nüüd</span></span><span class="tx"><span>Alusta</span><span class="arr" aria-hidden="true">→</span></span></button>'}
+        ${nt("Pank", "reede", "Laekus palk ja õppetoetus", "+777,00 €")}
+        ${nt("Pank", "täna", "Üür", "−180,00 €", "margin:0 6px")}
+        ${nt("Tartu buss", "täna", "Sinu 30 päeva kaart aegub täna.", "", "margin:0 12px;opacity:.92")}
+        ${nt("Kaspar (vend)", "nüüd", "Tšau, kas sul on hetk?", "", "margin:0 18px;opacity:.85")}
+        <p class="more">+ 3 teadet veel</p>
+      </div>
+      <div class="hbottom">
+        <h1 tabindex="-1" data-focus>Saad hakkama?</h1>
+        <p>Ela palgapäevast palgapäevani ja proovi hakkama saada.</p>
+        ${saved ? '<button class="hlink" id="fresh">Alusta uuesti</button>' : '<button class="hlink" id="who">Vali tegelane</button>'}
+      </div>
+    </div></div>`;
+  const st0 = document.getElementById("start"); if (st0) st0.onclick = () => { C = CHARS.jaagup; jobs.reset(); go("jobs"); };
+  const w0 = document.getElementById("who"); if (w0) w0.onclick = () => go("pick");
+  if (saved) {
+    document.getElementById("cont").onclick = () => { C = CHARS[saved.st.cid]; st = KL.restore(C, saved.st); go(st.phase === "end" ? "end" : saved.view && !["home", "intro", "pick"].includes(saved.view) ? saved.view : "lock"); };
+    document.getElementById("fresh").onclick = () => { clearSave(); st = null; go("pick"); };
+  }
+}
+function pick() {
+  scr.innerHTML = `<div class="body pad home frame">
+    <blockquote class="epi">„Plaanid on kasutud, kuid planeerimine on kõik.“<cite>Dwight D. Eisenhower</cite></blockquote>
+    <h1 tabindex="-1" data-focus>Kas sina saad hakkama?</h1>
+    <p class="lede">Oled üks kuu keegi teine, kelle elu on juba keeruline ja läheb veel keerulisemaks.</p>
+    <button class="char" data-c="jaagup"><span class="cn">Jaagup, 21 · tudeng Karlovas</span><span class="cd">Käid ülikoolis ja tööl koormusega 60 tundi nädalas ning ikka sõltud õppetoetusest.</span></button>
+    <div class="char off" aria-disabled="true"><span class="cn">Marina, 34 · üksikema Annelinnas</span><span class="cd">Valmimisel</span></div>
+    <div class="char off" aria-disabled="true"><span class="cn">Tiina, 74 · pensionär Ropkas</span><span class="cd">Valmimisel</span></div>
+    <p class="fine">Tegelased ja sündmused on välja mõeldud, summad põhinevad avalikel andmetel. Mäng ei kogu isikuandmeid, seis salvestub ainult sinu brauserisse.</p>
+    <button class="btn ghost" id="back">Tagasi</button>
+  </div>`;
+  scr.querySelectorAll(".char[data-c]").forEach(b => b.onclick = () => { C = CHARS[b.dataset.c]; jobs.reset(); go("jobs"); });
+  document.getElementById("back").onclick = () => go("home");
+}
+function intro() {
+  scr.innerHTML = `<div class="body pad intro frame">
+    <p class="kick">Tegelane</p>
+    <h1 tabindex="-1" data-focus>${esc(C.name)}, ${C.age}</h1>
+    <p class="lede">${esc(C.bioFor(st))}</p>
+    <p class="h2">Raha kuu alguses</p>
+    <table class="tbl">${C.incomeFor(st).map(([l, a]) => `<tr><td>${esc(l)}</td><td class="n">${eur(a)}</td></tr>`).join("")}<tr class="tot"><td>Kokku</td><td class="n">${KL.fmt(st.start)} €</td></tr></table>
+    <p class="h2">Kohustused</p>
+    <table class="tbl">${C.obligations.map(([l, d, a]) => `<tr><td>${esc(l)} <span class="fine">${esc(d)}</span></td><td class="n">${a ? eur(-a) : "valid ise"}</td></tr>`).join("")}</table>
+    <p class="h2">Kuidas mängida</p>
+    <ol class="how">
+      <li><b>Igal päeval tuleb telefoni üks olukord.</b> Ava lukustuskuval teade.</li>
+      <li><b>Vali vastus.</b> Iga valiku juures on näha, mis juhtub raha, stressi ja õpingutega.</li>
+      <li><b>Jälgi ülemist riba.</b> Aku on ${esc(C.gen || C.name)} jõud (mida suurem stress, seda tühjem aku), raamat näitab õpinguid. Puuduta riba, et näha täpsemalt.</li>
+      <li><b>Raha näed pangarakendusest.</b> Palgapäev on 10. veebruaril, kuu lõpeb 8. veebruaril.</li>
+      <li><b>Markus Meier</b> kirjutab sulle, kui olukorra taga on laiem probleem.</li>
+    </ol>
+    <div class="fq"><span class="mkav" aria-hidden="true">MM</span><p>„Ma ei ütle sulle, kuidas sa pead elama. Ma selgitan, kuidas Jaagupi lugu on üks paljudest.“<span>Markus Meier</span></p></div>
+    <div class="stack"><button class="btn" id="go">Alusta kuud</button><button class="btn ghost" id="back">Tagasi</button></div>
+  </div>`;
+  document.getElementById("go").onclick = () => go("lock");
+  document.getElementById("back").onclick = () => go("pick");
+}
+
+/* ---------- eellugu: tööotsing novembris, juhus otsustab ---------- */
+const ADS = [
+  { id: "kohvik", job: "kohvik", t: "Kohviku teenindaja", w: "Kohvik kesklinnas", d: "Kaks 10-tunnist vahetust nädalas, õhtud ja nädalavahetused.", pay: "7,50 €/h", p: 0.3, yes: "Tere! Sobid meile. Kas saad detsembris alustada? 2 × 10 h nädalas." },
+  { id: "kassa", job: "kassa", t: "Kassapidaja", w: "Toidupood Annelinnas", d: "Viis 4-tunnist õhtuvahetust nädalas.", pay: "7,00 €/h", p: 0.4, yes: "Proovipäev läks hästi. Ootame sind detsembrist õhtustesse vahetustesse." },
+  { id: "ladu", job: "ladu", t: "Laotöötaja, öövahetused", w: "Logistikaterminal, Tartu", d: "Kaks 10-tunnist öövahetust nädalas. Öötöö eest 25% lisatasu.", pay: "6,35 €/h + 25%", p: 0.5, yes: "Võtame sind tööle. Esimene öövahetus on järgmisel neljapäeval kell 22." },
+  { id: "kuller", job: "kuller", t: "Toidukuller jalgrattaga", w: "Kulleriplatvorm", d: "Sõida, millal tahad. Oled ise ettevõtja, maksud tasud ise.", pay: "tasu tellimuse kaupa", p: 0.6, yes: "Konto kinnitatud! Kullerikott ootab sind laos." },
+  { id: "myyja", job: null, t: "Müügikonsultant", w: "Rõivapood kaubanduskeskuses", d: "Nõutud vähemalt aastane müügikogemus.", pay: "7,00 €/h", p: 0, yes: "" }
+];
+const NO = ["Täname huvi eest! Seekord valisime teise kandidaadi.", "Otsime kogemusega inimest. Edu!", "Kandideerijaid oli palju. Seekord kahjuks ei."];
+const jobs = Object.assign(function jobsView() {
+  const S = jobs.S;
+  const sent = jobs.sent(), offers = ADS.filter(a => S[a.id] === "yes");
+  const allDone = ADS.every(a => S[a.id]);
+  const noJob = allDone && !offers.length;
+  scr.innerHTML = `<div class="jnav"><span class="jwm">Tööpakkumised</span><span class="jcnt">${sent} kandideeritud</span></div>
+    <div class="body jobapp" id="tb">
+      <p class="jdate">November 2026 · Tartu · osaline tööaeg</p>
+      <h2 class="jh" tabindex="-1" data-focus>Jaagup otsib tööd</h2>
+      <p class="jlede">Säästud on otsas. Detsembrist on vaja tööd, mis klapiks loengutega. Kandideeri, kuhu tahad. Kas sind võetakse, otsustab juhus.</p>
+      ${ADS.map(a => {
+        const r = S[a.id];
+        const ans = r === "yes" ? `<div class="jans yes"><span class="jl">Vastus · kutse tööle</span>${esc(a.yes)}</div><button class="jbtn jtake" data-take="${a.job}">Võtan selle koha</button>`
+          : r === "silent" ? '<div class="jans silent"><span class="jl">Nädal hiljem</span>Vastust ei tulnud.</div>'
+          : r ? `<div class="jans no"><span class="jl">Vastus</span>${esc(r)}</div>` : `<button class="jbtn" data-j="${a.id}">Kandideeri</button>`;
+        return `<article class="jad ${r ? "sent" : ""} ${r === "yes" ? "offer" : ""}">
+          <div class="jt"><span><b>${esc(a.t)}</b><span class="jw">${esc(a.w)}</span></span><span class="jpay">${esc(a.pay)}</span></div>
+          <p class="jd">${esc(a.d)}</p>${ans}</article>`;
+      }).join("")}
+      ${sent ? markusHtml(["Eurostati andmetel oli 2026. aasta augustis Eestis alla 25-aastaste töötuse määr 28,4%, Euroopa Liidus keskmiselt 15,4%. Statistikaameti järgi oli noorte tööhõive määr 2026. aasta esimeses kvartalis viimase 15 aasta madalaim.", [["Eurostat, Euro indicators: unemployment, august 2026", "https://ec.europa.eu/eurostat/web/products-euro-indicators/w/3-01102026-ap"], ["Statistikaamet, töötuse määr I kvartalis 2026", "https://www.stat.ee/en/news/unemployment-rate-was-71-first-quarter"]]]) : ""}
+      ${noJob ? `<div class="jad nojob"><b>Tööd ei tulnud</b><p class="jd">Kõik kohad ütlesid ära või jäid vastuseta. Jaanuaris on sissetulekuks ainult õppetoetus, 150 €. Üür on 180 €.</p>
+        <button class="jbtn" id="jloan">Võtan õppelaenu 800 €</button><p class="jsub">Tagastad pärast õpinguid, intressi maksad kuni 5%.</p>
+        <button class="jbtn" id="jnone">Palun üürileandjalt maksepikendust</button><p class="jsub">Jaanuari üür lükkub veebruari. Elad 150 euroga.</p></div>` : ""}
+    </div>`;
+  scr.querySelectorAll("[data-j]").forEach(b => b.onclick = () => {
+    const ad = ADS.find(x => x.id === b.dataset.j);
+    const y = document.getElementById("tb").scrollTop;
+    S[ad.id] = Math.random() < ad.p ? "yes" : Math.random() < 0.3 ? "silent" : NO[Math.floor(Math.random() * NO.length)];
+    render(); document.getElementById("tb").scrollTop = y;
+    const f = scr.querySelector(`[data-take="${ad.job}"]`) || scr.querySelector("[data-j]") || scr.querySelector("#jloan"); f && f.focus({ preventScroll: true });
+  });
+  const start = o => { track("algus-" + (o.loan ? "laen" : o.deferRent ? "uur-edasi" : o.job), "Mäng algas: " + o.job); st = KL.newGame(C, (Date.now() % 2147483647) >>> 0, o); const d = jobs.stress(); if (d) { st.s = Math.min(100, st.s + d); st.events.unshift({ label: `Tööotsing võttis närvi: ${jobs.no()} äraütlemist või vaikust`, s: d }); } st.flags.applied = jobs.sent(); st.mk = [{ d: 0, t: "Eurostati andmetel oli 2026. aasta augustis Eestis alla 25-aastaste töötuse määr 28,4%, Euroopa Liidus keskmiselt 15,4%. Statistikaameti järgi oli noorte tööhõive määr 2026. aasta esimeses kvartalis viimase 15 aasta madalaim.", src: [["Eurostat, Euro indicators: unemployment, august 2026", "https://ec.europa.eu/eurostat/web/products-euro-indicators/w/3-01102026-ap"], ["Statistikaamet, töötuse määr I kvartalis 2026", "https://www.stat.ee/en/news/unemployment-rate-was-71-first-quarter"]] }]; st.mkSeen = 1; go("intro"); };
+  scr.querySelectorAll("[data-take]").forEach(b => b.onclick = () => start({ job: b.dataset.take }));
+  const l = document.getElementById("jloan"); if (l) l.onclick = () => start({ job: "none", loan: 800 });
+  const n = document.getElementById("jnone"); if (n) n.onclick = () => start({ job: "none", deferRent: true });
+}, {
+  S: {},
+  reset() { jobs.S = {}; },
+  sent() { return Object.keys(jobs.S).length; },
+  no() { return ADS.filter(a => jobs.S[a.id] && jobs.S[a.id] !== "yes").length; },
+  stress() { return Math.min(8, jobs.no() * 2); }
+});
+
+/* ---------- lukustuskuva ---------- */
+function lock() {
+  const x = KL.dateOf(st.day), w = who(st.cur), v = st.view;
+  const notes = [];
+  if (st.day === 1) notes.push({ ap: "Pank", ic: "€", tx: J(st).pay === 0 ? "Laekus õppetoetus" : J(st).pay == null ? "Laekusid kulleritasu ja õppetoetus" : "Laekus palk ja õppetoetus", amt: st.start });
+  if (energy() <= 20) notes.push({ ap: "Aku", ic: "!", tx: `Aku hakkab tühjaks saama. Jõudu on ${energy()}%.`, warn: 1 });
+  st.events.forEach(e => notes.push(e.amt ? { ap: "Pank", ic: "€", tx: e.label, amt: e.amt } : { ap: "Tervis", ic: "♥", tx: e.label }));
+  const pv = pieces(v.text);
+  const preview = w.msgs ? w.msgs[0] : w.lead || (pv.find(p => p.t === "in") || pv[0] || { x: v.text }).x;
+  const head = w.k === "chat" ? w.from : v.title;
+  const app = w.k === "chat" ? "Sõnumid" : w.k === "note" ? "Märkmed" : w.from;
+  const nt = n => `<div class="nt ${n.warn ? "warn" : ""}"><span class="ap"><span class="appic">${n.ic}</span><span>${esc(n.ap)}</span><span class="when">täna</span></span><span class="tx"><span>${esc(n.tx)}</span>${n.amt ? `<span class="amt">${eur(n.amt)}</span>` : ""}</span></div>`;
+  scr.innerHTML = `${WALL}${gbar("dark")}<div class="body lock">
+    <p class="dt">${WDL[x.getDay()]}, ${x.getDate()}. ${MON[x.getMonth()]}</p>
+    <p class="clock" aria-hidden="true">${dayTime(st.day)}</p>
+    <div class="notes">
+      ${st.phase === "ask" ? `<button class="nt main" id="openmsg" data-focus><span class="ap"><span class="appic">${w.k === "chat" ? "✉" : w.k === "note" ? "✎" : "●"}</span><span>${esc(app)}</span><span class="when">${v.extra ? "ootamatu" : "nüüd"}</span></span><span class="tx"><span><b>${esc(head)}</b><span class="pv">${esc(preview.length > 90 ? preview.slice(0, 88) + "…" : preview)}</span></span></span></button>` : ""}
+      ${notes.map(nt).join("")}
+    </div>
+    <button class="open" id="openbank">Ava pank</button>
+  </div>${st.day <= 2 && !st.flags.coached ? `<div class="coach" role="note"><span class="coachar" aria-hidden="true"></span><b>Ülemine riba on sinu seis.</b> Aku on ${esc(C.gen || C.name)} jõud: mida suurem stress, seda tühjem aku. Raamat näitab õpinguid. Puuduta riba, et näha kõike.<button class="coachx" id="coachx">Selge</button></div>` : ""}`;
+  const o = document.getElementById("openmsg"); if (o) o.onclick = () => go("thread");
+  const cx = document.getElementById("coachx"); if (cx) cx.onclick = () => { st.flags.coached = 1; save(); render(); };
+  document.getElementById("openbank").onclick = () => go("bank");
+}
+
+/* ---------- vestlus ---------- */
+function optSub(o) {
+  const a = [];
+  // Stressi mõju valikul mängijale ei näidata: seda tunneb aku järgi
+  if (o.m) a.push(`${C.m3.toLowerCase()} ${sg(o.m)}`);
+  if (o.next) a.push(`palk ${eur(o.next)}`);
+  if (o.future || (o.next && o.next < 0) || (o.sched && o.sched.some(x => x.r < 0))) a.push(`<span class="tag">tekib kohustus</span>`);
+  if (KL.tired(st, o)) a.push(`<span class="tag">väsinuna väiksem mõju</span>`);
+  if (o.sub) a.push(esc(o.sub));
+  if (o.no) a.push(`<span class="tag">${esc(o.no)}</span>`);
+  return a.join(" · ");
+}
+function optHtml(o, k) {
+  const m = o.show != null ? o.show : (o.r || 0);
+  return `<button class="opt" data-k="${k}" ${o.no ? 'aria-disabled="true"' : ""} ${k === 0 ? "data-focus" : ""}>
+    <span><span class="ol">${esc(o.l)}</span>${optSub(o) ? `<span class="os">${optSub(o)}</span>` : ""}</span>
+    <span class="om ${cls(m)}">${m ? eur(m) : "0 €"}</span></button>`;
+}
+const srcList = src => src ? (Array.isArray(src[0]) ? src : [src]) : [];
+const domain = u => { try { return new URL(u).hostname.replace(/^www\./, ""); } catch (e) { return ""; } };
+// Markus kirjutab nagu päris kontakt: sõnum ja lingi eelvaade, mitte eraldi kast
+function markusHtml(mk) {
+  if (!mk) return "";
+  const [t, src] = mk;
+  const links = srcList(src).map(x => x[1] ? `<a class="lp" href="${esc(x[1])}" target="_blank" rel="noopener"><span class="lpd">${esc(domain(x[1]))}</span><span class="lpt">${esc(x[0])}</span></a>` : `<span class="lp"><span class="lpd">allikas</span><span class="lpt">${esc(x[0])}</span></span>`).join("");
+  return `<div class="mkb"><div class="mkh"><span class="mkav" aria-hidden="true">MM</span><b>Markus Meier</b><span class="mkw">nüüd</span></div>
+    <p class="mkt">${esc(t)}</p>${links}${st ? '<button class="mko" data-go="markus">Ava vestlus Markusega</button>' : ""}</div>`;
+}
+/* Markuse fakt võtab hetkeks terve ekraani, et seda ei saaks märkamata jätta */
+function showFact(mk) {
+  const [t, src] = mk;
+  const m = t.match(/(\d+(?:[,–-]\d+)?\s?%|\d[\d\s]*(?:,\d+)?\s?(?:€|eurot?))/);
+  const links = srcList(src).map(x => x[1] ? `<a href="${esc(x[1])}" target="_blank" rel="noopener">${esc(x[0])}</a>` : esc(x[0])).join(" · ");
+  const el = document.createElement("div");
+  el.className = "fact"; el.setAttribute("role", "dialog"); el.setAttribute("aria-label", "Markus Meier");
+  el.innerHTML = `<div class="fact-in"><div class="facth"><span class="mkav" aria-hidden="true">MM</span><span><b>Markus Meier</b><span>kirjutab sulle</span></span></div>
+    ${m ? `<p class="factn">${esc(m[1].trim())}</p>` : ""}<p class="factt">${esc(t)}</p>${links ? `<p class="facts">Allikas: ${links}</p>` : ""}
+    <button class="factx">Selge</button></div>`;
+  scr.appendChild(el);
+  const x = el.querySelector(".factx"); x.focus();
+  x.onclick = () => { el.remove(); const n = document.getElementById("nx"); n && n.focus({ preventScroll: true }); };
+}
+function markusView() {
+  st.mkSeen = (st.mk || []).length; save();
+  const msgs = (st.mk || []).map(m => `<p class="when">${m.d ? `${WD[KL.dateOf(m.d).getDay()]} ${KL.shortDate(m.d)}` : "november"}</p><div class="bub in">${esc(m.t)}</div>${srcList(m.src).map(x => x[1] ? `<a class="lp inl" href="${esc(x[1])}" target="_blank" rel="noopener"><span class="lpd">${esc(domain(x[1]))}</span><span class="lpt">${esc(x[0])}</span></a>` : `<span class="lp inl"><span class="lpd">allikas</span><span class="lpt">${esc(x[0])}</span></span>`).join("")}`).join("");
+  scr.innerHTML = `${gbar()}<div class="thead"><button class="back" data-go="${prevView}" aria-label="Tagasi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span class="av mm" aria-hidden="true">MM</span><div><div class="nm" tabindex="-1" data-focus>Markus Meier</div></div></div>
+    <div class="body chat" id="tb"><div class="msgs"><div class="bub in">Ma ei ütle sulle, kuidas sa pead elama. Ma selgitan, kuidas Jaagupi lugu on üks paljudest.</div>${msgs}</div></div>${dock()}`;
+  const tb = document.getElementById("tb"); tb.scrollTop = tb.scrollHeight;
+}
+function situation(w, v) {
+  if (w.k === "chat") {
+    let ps = pieces(v.text);
+    if (w.msgs) ps = w.msgs.map(x => ({ t: "in", x }));
+    else if (w.lead) ps = [{ t: "in", x: w.lead }, ...ps.filter(p => p.t === "ctx"), ...ps.filter(p => p.t === "in")];
+    // taust enne sõnumeid, sest see seletab olukorda
+    const ctx = ps.filter(p => p.t === "ctx"), msg = ps.filter(p => p.t === "in");
+    return `${ctx.map(p => `<p class="ctx">${esc(p.x)}</p>`).join("")}${msg.map(p => `<div class="bub in">${esc(p.x)}</div>`).join("")}`;
+  }
+  return `<div class="card ${w.k === "note" ? "note" : ""}"><div class="lb">${esc(w.k === "note" ? "Märkmed" : w.from)}${v.extra ? ' · <span class="surprise">ootamatu sündmus</span>' : ""}</div>
+    <p class="ct">${esc(w.k === "notif" && w.lead ? w.lead : v.title)}</p><p>${esc(v.text)}</p></div>`;
+}
+/* Märkmete rakendus: olukord on Jaagupi märge, valikud on kontrollnimekiri */
+const CHECK = `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path class="tick" d="M7.2 12.4l3.2 3.2 6.4-7" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+function noteView(w, v) {
+  const x = KL.dateOf(st.day);
+  const ask = st.phase === "ask";
+  const os = ask ? KL.options(st) : st.cur.opts;
+  const picked = ask ? -1 : os.findIndex(o => o.l === st.pick.l);
+  const items = os.map((o, k) => {
+    const m = o.show != null ? o.show : (o.r || 0);
+    const sub = optSub(o);
+    const state = ask ? "" : k === picked ? "done" : "skip";
+    return `<li><button class="ck ${state}" data-k="${k}" ${o.no || !ask ? 'aria-disabled="true"' : ""} ${ask && k === 0 ? "data-focus" : ""}>${CHECK}
+      <span class="ckt"><span class="ol">${esc(o.l)}</span>${sub && ask ? `<span class="os">${sub}</span>` : ""}</span>
+      <span class="om ${cls(m)}">${m ? eur(m) : ""}</span></button></li>`;
+  }).join("");
+  let after = "";
+  if (!ask) {
+    const p = st.pick;
+    const fx = [p.r ? eur(p.r) : "", p.dm ? `${C.m3.toLowerCase()} ${sg(p.dm)}` : "", p.next ? `palk ${eur(p.next)}` : ""].filter(Boolean).join(" · ");
+    after = `${fx ? `<p class="nfx">${esc(fx)}${p.tired ? " · väsinuna väiksem mõju" : ""}</p>` : ""}${st.fb.map(f => `<p>${esc(f)}</p>`).join("")}${markusHtml(v.markus)}`;
+  }
+  const last = st.ending || (st.day >= 30 && !st.extra);
+  scr.innerHTML = `${gbar()}<div class="nnav"><span class="nback"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Märkmed</span>${ask ? "" : '<span class="ndone">Valmis</span>'}</div>
+    <div class="body notes-app" id="tb">
+      <p class="ndate">${x.getDate()}. ${MON[x.getMonth()]} 2027, ${dayTime(st.day)}</p>
+      ${v.extra ? '<p class="surprise nsur">Ootamatu sündmus</p>' : ""}
+      <h2 class="ntitle">${esc(v.title)}</h2>
+      <p>${esc(v.text)}</p>
+      <ul class="cklist" aria-label="${ask ? "Mida teed?" : "Sinu valik"}">${items}</ul>
+      ${after}
+      ${ask ? '<button class="lnk nlnk" data-go="bank">Vaata enne pangast jääki</button>' : ""}
+    </div>
+    ${ask ? "" : `<div class="reply nreply"><button class="btn" id="nx" data-focus>${last ? "Vaata kuu kokkuvõtet" : st.extra ? "Edasi" : "Järgmine päev"}</button></div>`}${dock()}`;
+  if (ask) scr.querySelectorAll(".ck").forEach(b => b.onclick = () => pickOpt(b));
+  else nextBtn();
+}
+function pickOpt(b) {
+  if (b.getAttribute("aria-disabled")) return;
+  const before = st.money;
+  KL.choose(C, st, +b.dataset.k);
+  if (st.view.markus) { st.mk = st.mk || []; st.mk.push({ d: st.day, t: st.view.markus[0], src: st.view.markus[1] }); }
+  save(); render();
+  if (st.view.markus) showFact(st.view.markus);
+  if (before >= 0 && st.money < 0) { try { navigator.vibrate && navigator.vibrate([120, 60, 120]); } catch (e) {} const ph = document.querySelector(".phone"); ph.classList.remove("shake"); void ph.offsetWidth; ph.classList.add("shake"); }
+  const p = st.pick; live.textContent = `Valisid: ${p.l}. Kontol ${KL.fmt(st.money)} eurot, stress ${st.s}, ${C.m3.toLowerCase()} ${st.m}.`;
+  const n = document.getElementById("nx"); n && n.focus({ preventScroll: true });
+}
+function nextBtn() {
+  document.getElementById("nx").onclick = () => {
+    const wasExtra = !!st.extra;
+    KL.nextDay(C, st);
+    go(st.phase === "end" ? "end" : wasExtra ? "thread" : "lock");
+  };
+}
+/* Ühistranspordi piletipood: vali pilet, siis „Edasi“ */
+function busView(w, v) {
+  const ask = st.phase === "ask";
+  const os = ask ? KL.options(st) : st.cur.opts;
+  const picked = ask ? -1 : os.findIndex(o => o.l === st.pick.l);
+  const steps = ["Pileti tüüp", "Makse", "Kinnitus"].map((t, i) => `<li class="${(ask ? 0 : 2) >= i ? "on" : ""}">${t}</li>`).join("");
+  let main;
+  if (ask) {
+    main = `<p class="bq">Vali, kuidas sõidad järgmised 30 päeva</p>
+      <div class="bbox"><div class="bcard"><p class="blbl">PILETI TÜÜP</p>
+        <div class="binfo"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 11v6M12 7.5v.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span>${esc(v.text)}</span></div>
+        <div class="bseg" role="radiogroup" aria-label="Pileti tüüp">${os.map((o, k) => {
+          const m = o.r || 0; const sub = optSub(o);
+          return `<button class="bopt" role="radio" aria-checked="false" data-k="${k}" ${o.no ? 'aria-disabled="true"' : ""} ${k === 0 ? "data-focus" : ""}><span class="bt"><span class="ol">${esc(o.l)}</span>${sub ? `<span class="os">${sub}</span>` : ""}</span><span class="bp">${m ? KL.fmt(-m) + " €" : "ei osta"}</span></button>`;
+        }).join("")}</div></div></div>
+      <button class="bnext" id="bgo" disabled>Edasi <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <button class="lnk" data-go="bank">Vaata enne pangast jääki</button>`;
+  } else {
+    const p = st.pick, o = os[picked] || {};
+    const bought = (p.r || 0) < 0;
+    const fx = [p.dm ? `${C.m3.toLowerCase()} ${sg(p.dm)}` : ""].filter(Boolean).join(" · ");
+    main = `<div class="bbox"><div class="bcard"><p class="blbl">${bought ? "OST ON KINNITATUD" : "PILETIT EI OSTETUD"}</p>
+      <p class="bdone">${esc(p.l)}</p>
+      ${bought ? `<table class="btbl"><tr><td>Noore 30 päeva kaart</td><td>${KL.fmt(-p.r)} €</td></tr><tr><td>Kehtib</td><td>${KL.shortDate(st.day)}–${KL.shortDate(st.day + 29)}</td></tr><tr class="tot"><td>Kokku makstud</td><td>${KL.fmt(-p.r)} €</td></tr></table>` : ""}
+      ${fx ? `<p class="os">${esc(fx)}</p>` : ""}${st.fb.map(f => `<p class="bfb">${esc(f)}</p>`).join("")}</div></div>
+      ${markusHtml(v.markus)}`;
+  }
+  const last = st.ending || (st.day >= 30 && !st.extra);
+  scr.innerHTML = `${gbar()}<div class="bnav"><span class="bwm">ühistransport</span><span class="bmenu" aria-hidden="true"><i></i><i></i><i></i></span></div>
+    <div class="body busapp" id="tb"><h2 class="bh1">${ask ? "Osta pilet" : bought2(st) ? "Aitäh!" : "Osta pilet"}</h2><ol class="bsteps">${steps}</ol>${main}</div>
+    ${ask ? "" : `<div class="reply bre"><button class="btn" id="nx" data-focus>${last ? "Vaata kuu kokkuvõtet" : st.extra ? "Edasi" : "Järgmine päev"}</button></div>`}${dock()}`;
+  if (ask) {
+    let sel = -1; const go2 = document.getElementById("bgo");
+    scr.querySelectorAll(".bopt").forEach(b => b.onclick = () => {
+      if (b.getAttribute("aria-disabled")) return;
+      scr.querySelectorAll(".bopt").forEach(x => x.setAttribute("aria-checked", "false"));
+      b.setAttribute("aria-checked", "true"); sel = +b.dataset.k; go2.disabled = false;
+      go2.firstChild.textContent = (os[sel].r || 0) < 0 ? `Maksa ${KL.fmt(-os[sel].r)} € ` : "Edasi ilma piletita ";
+    });
+    go2.onclick = () => { if (sel >= 0) pickOpt({ getAttribute: () => null, dataset: { k: sel } }); };
+  } else nextBtn();
+}
+const bought2 = s => (s.pick && (s.pick.r || 0) < 0);
+
+/* Kalender: sündmuse aken, vastused on nupud allosas */
+const GI = {
+  clock: '<circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 7.5V12l3 2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
+  people: '<circle cx="9" cy="9" r="3.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3.5 19c.6-3 2.8-4.6 5.5-4.6s4.9 1.6 5.5 4.6M15.5 6.2a3 3 0 010 5.6M17.5 14.8c1.6.6 2.6 2 3 4.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
+  pin: '<path d="M12 21s-6.5-6.2-6.5-11a6.5 6.5 0 0113 0c0 4.8-6.5 11-6.5 11z" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="10" r="2.3" fill="none" stroke="currentColor" stroke-width="1.8"/>',
+  lines: '<path d="M4 7h16M4 12h16M4 17h10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
+  cal: '<rect x="4" y="5" width="16" height="15" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M4 9.5h16M8.5 3v4M15.5 3v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
+  x: '<path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
+  drag: '<path d="M5 10h14M5 14h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>'
+};
+const gi = k => `<svg viewBox="0 0 24 24" aria-hidden="true">${GI[k]}</svg>`;
+function calView(w, v) {
+  const ask = st.phase === "ask";
+  const os = ask ? KL.options(st) : st.cur.opts;
+  const x = KL.dateOf(st.day);
+  const date = `${WDL[x.getDay()]}, ${x.getDate()}. ${MON[x.getMonth()]}`;
+  let acts;
+  if (ask) acts = `<p class="gq">Mida teed?</p>${os.map((o, k) => { const sub = optSub(o); return `<button class="gopt" data-k="${k}" ${o.no ? 'aria-disabled="true"' : ""} ${k === 0 ? "data-focus" : ""}><span class="ol">${esc(o.l)}</span>${sub ? `<span class="os">${sub}</span>` : ""}</button>`; }).join("")}<button class="glnk" data-go="bank">Vaata enne pangast jääki</button>`;
+  else {
+    const p = st.pick;
+    const fx = [p.r ? eur(p.r) : "", p.dm ? `${C.m3.toLowerCase()} ${sg(p.dm)}` : ""].filter(Boolean).join(" · ");
+    const last = st.ending || (st.day >= 30 && !st.extra);
+    acts = `<div class="grow"><span class="gic">${gi("cal")}</span><div><div class="gpick">${esc(p.l)}</div>${fx ? `<div class="gsm">${esc(fx)}</div>` : ""}</div></div>
+      ${st.fb.map(f => `<p class="gfb">${esc(f)}</p>`).join("")}${markusHtml(v.markus)}
+      <div class="gfoot"><button class="gsave" id="nx" data-focus>${last ? "Vaata kuu kokkuvõtet" : st.extra ? "Edasi" : "Salvesta · järgmine päev"}</button></div>`;
+  }
+  scr.innerHTML = `${gbar("night")}<div class="body calapp" id="tb"><div class="gdlg">
+    <div class="gtop"><span>${gi("drag")}</span><span>${gi("x")}</span></div>
+    <p class="gtitle">${esc(v.title)}</p>
+    <div class="gchips"><span class="on">Sündmus</span><span>Ülesanne</span></div>
+    <div class="grow"><span class="gic">${gi("clock")}</span><div><div>${esc(date)} · 10.00–12.00</div><div class="gsm">Ei kordu</div></div></div>
+    <div class="grow"><span class="gic">${gi("people")}</span><div>Kursus, 2. aasta</div></div>
+    <div class="grow"><span class="gic">${gi("pin")}</span><div>Tartu Ülikool, Delta õppehoone</div></div>
+    <div class="grow"><span class="gic">${gi("lines")}</span><div class="gdesc">${esc(v.text)}</div></div>
+    <div class="grow"><span class="gic">${gi("cal")}</span><div><div>${esc(C.name)} <i class="gdot"></i></div><div class="gsm">Hõivatud · meeldetuletus päev varem kell 17.00</div></div></div>
+    <div class="gacts">${acts}</div>
+  </div></div>${dock()}`;
+  if (ask) scr.querySelectorAll(".gopt").forEach(b => b.onclick = () => pickOpt(b));
+  else nextBtn();
+}
+
+/* Õppeinfosüsteem: üldine ülikooliportaal, ühegi päris süsteemi kujundust kopeerimata */
+function oisView(w, v) {
+  const ask = st.phase === "ask";
+  const os = ask ? KL.options(st) : st.cur.opts;
+  const picked = ask ? -1 : os.findIndex(o => o.l === st.pick.l);
+  const rows = os.map((o, k) => `<tr class="${!ask && k === picked ? "on" : !ask ? "off" : ""}"><td><b>${esc(o.l)}</b>${ask && optSub(o) ? `<span class="os">${optSub(o)}</span>` : ""}</td><td class="oc">${ask ? `<button class="obtn" data-k="${k}" ${o.no ? 'aria-disabled="true"' : ""} ${k === 0 ? "data-focus" : ""}>Vali</button>` : k === picked ? "Valitud" : ""}</td></tr>`).join("");
+  let after = "";
+  if (!ask) {
+    const p = st.pick;
+    const fx = [p.r ? eur(p.r) : "", p.dm ? `${C.m3.toLowerCase()} ${sg(p.dm)}` : ""].filter(Boolean).join(" · ");
+    after = `<div class="obox ok"><b>Muudatused salvestatud</b>${fx ? `<span>${esc(fx)}</span>` : ""}${st.fb.map(f => `<span>${esc(f)}</span>`).join("")}</div>${markusHtml(v.markus)}`;
+  }
+  const last = st.ending || (st.day >= 30 && !st.extra);
+  scr.innerHTML = `${gbar("ois")}<div class="onav"><b>ÕIS</b><span>Õppeinfosüsteem</span><span class="ouser">${esc(C.name)}</span></div>
+    <div class="body oisapp" id="tb"><p class="ocrumb">Õpingud › Registreerimine › Kevadsemester 2027</p>
+      <h2 class="oh">${esc(v.title)}</h2>
+      <div class="obox"><span>${esc(v.text)}</span></div>
+      <table class="otbl"><thead><tr><th>Valik</th><th></th></tr></thead><tbody>${rows}</tbody></table>
+      ${after}${ask ? '<button class="lnk" data-go="bank">Vaata enne pangast jääki</button>' : ""}
+    </div>${ask ? "" : `<div class="reply"><button class="btn" id="nx" data-focus>${last ? "Vaata kuu kokkuvõtet" : st.extra ? "Edasi" : "Järgmine päev"}</button></div>`}${dock()}`;
+  if (ask) scr.querySelectorAll(".obtn").forEach(b => b.onclick = () => pickOpt(b));
+  else nextBtn();
+}
+function thread() {
+  const w = who(st.cur), v = st.view;
+  if (w.k === "note") return noteView(w, v);
+  if (w.k === "bus") return busView(w, v);
+  if (w.k === "cal") return calView(w, v);
+  if (w.k === "ois") return oisView(w, v);
+  const col = COL[w.c] || COL.ink;
+  const title = w.from;
+  const ask = st.phase === "ask";
+  // Sõnum tuleb nagu päris vestluses: esmalt „kirjutab…“, siis mullid
+  const body = situation(w, v).replace(/<div class="bub in">/g, (m, i) => m);
+  let msgs = `<p class="when">täna ${dayTime(st.day)}</p>${ask ? '<div class="typing" aria-hidden="true"><i></i><i></i><i></i></div>' : ""}<div class="${ask ? "arrive" : ""}">${body}</div>`;
+  let panel;
+  if (ask) {
+    const os = KL.options(st);
+    panel = `<div class="reply"><span class="rk">${w.k === "chat" ? "Vali vastus" : "Mida teed?"}</span>${os.map(optHtml).join("")}<button class="lnk" data-go="bank">Vaata enne pangast jääki</button></div>`;
+  } else {
+    const p = st.pick;
+    const fx = [p.r ? eur(p.r) : "", p.dm ? `${C.m3.toLowerCase()} ${sg(p.dm)}` : "", p.next ? `palk ${eur(p.next)}` : ""].filter(Boolean).join(" · ");
+    msgs += `<div class="bub out">${esc(p.l)}</div><p class="seen">${w.k === "chat" ? "Nähtud" : "Saadetud"}</p>${fx ? `<p class="fx">${esc(fx)}${p.tired ? " · väsinuna väiksem mõju" : ""}</p>` : ""}
+      ${st.fb.map(f => `<p class="fb">${esc(f)}</p>`).join("")}${energy() <= 20 ? `<p class="sysw">Aku hakkab tühjaks saama · jõudu ${energy()}%</p>` : ""}${markusHtml(v.markus)}`;
+    const last = st.ending || (st.day >= 30 && !st.extra);
+    panel = `<div class="reply"><button class="btn" id="nx" data-focus>${last ? "Vaata kuu kokkuvõtet" : st.extra ? "Edasi" : "Järgmine päev"}</button></div>`;
+  }
+  scr.innerHTML = `${gbar()}<div class="thead"><button class="back" id="toLock" aria-label="Lukustuskuvale"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div class="av" style="background:${w.k === "chat" ? col : COL.sea}" aria-hidden="true">${esc(title[0])}</div><div><div class="nm">${esc(title)}</div><div class="sb">${esc(w.sub || (w.k === "chat" ? "võrgus" : "teavitus"))}</div></div></div>
+    <div class="body chat" id="tb"><div class="msgs">${msgs}</div></div>${panel}${dock()}`;
+  const tb = document.getElementById("tb"); tb.scrollTop = tb.scrollHeight;
+  document.getElementById("toLock").onclick = () => go("lock");
+  if (ask) scr.querySelectorAll(".opt").forEach(b => b.onclick = () => pickOpt(b));
+  else nextBtn();
+}
+
+/* ---------- pank ---------- */
+function txKind(x) {
+  if (x.amt > 0) return ["Laekumine", "↓"];
+  if (/üür|arve|kommunaal|telefon|elekter|lõiv|järelmaks|laen/i.test(x.label)) return ["Ülekanne", "→"];
+  return ["Kaardimakse", "▭"];
+}
+function bank() {
+  const t = KL.totals(C, st);
+  const known = t.pending.filter(x => typeof x.r === "number");
+  const after = Math.round((st.money + known.reduce((a, x) => a + x.r, 0)) * 100) / 100;
+  const days = PAYDAY - st.day;
+  const per = Math.round(after / days * 100) / 100;
+  const tx = st.ledger.slice().reverse().slice(0, 12);
+  if (st.day <= 1) C.incomeFor(st).forEach(([l, a]) => tx.push({ day: 1, label: l, amt: a }));
+  const row = (main, sub, amt, kind) => `<li><span class="tic" aria-hidden="true">${kind || "•"}</span><span class="tm">${main}<span class="d">${sub}</span></span><span class="a ${typeof amt === "number" ? cls(amt) : ""}">${typeof amt === "number" ? eur(amt) : amt}</span></li>`;
+  scr.innerHTML = `${gbar("navy")}<div class="body bank">
+    <div class="bh"><span class="lbl">Arvelduskonto</span><span class="iban">EE•• •••• •••• 4417 · ${esc(C.name)}</span>
+      <p class="bal ${st.money < 0 ? "neg" : ""}" tabindex="-1" data-focus>${KL.fmt(st.money)} €</p>
+      <div class="row2"><div><span class="lbl">Pärast teadaolevaid makseid</span><b>${KL.fmt(after)} €</b></div><div><span class="lbl">Päevas palgani (${days} p)</span><b>${KL.fmt(per)} €</b></div></div></div>
+    <h3>Tulevased maksed</h3>
+    <ul class="txl">${t.pending.filter(x => x.r !== 0).length ? t.pending.filter(x => x.r !== 0).map(x => row(esc(x.label), KL.shortDate(x.at), typeof x.r === "number" ? x.r : "summa selgub", "◷")).join("") : '<li class="empty">Sel kuul rohkem plaanitud makseid pole.</li>'}</ul>
+    <h3>Järgmine palk 10.02</h3>
+    <ul class="txl">${C.nextParts(st).map(([l, a]) => row(esc(l), "laekub veebruaris", a, "↓")).join("")}${st.next.map(x => row(esc(x.label), "mõjutab palka", x.amt, x.amt < 0 ? "−" : "+")).join("")}<li class="sum"><span class="tm"><b>Kätte jääb</b></span><span class="a">${KL.fmt(t.nextPay)} €</span></li></ul>
+    ${st.future.length ? `<h3>Pikemad kohustused</h3><ul class="txl">${st.future.map(x => row(esc(x.label), "", x.amt == null ? "" : x.amt, "◇")).join("")}</ul>` : ""}
+    ${st.recv.length ? `<h3>Ootab tagastamist</h3><ul class="txl">${st.recv.map(x => row(esc(x.label), "", x.amt, "↺")).join("")}</ul>` : ""}
+    <h3>Tehingud</h3>
+    <ul class="txl">${tx.map(x => { const [k, ic] = txKind(x); return row(esc(x.label.split(": ")[0]), `${k} · ${KL.shortDate(x.day)}`, x.amt, ic); }).join("")}</ul>
+    <p class="hint">Lisavahetuse või laenu mõju järgmisele palgale on näha jaotises „Järgmine palk“.</p>
+  </div>${st.phase === "end" ? "" : dock()}`;
+}
+
+/* ---------- lõpp ---------- */
+function end() {
+  const t = KL.totals(C, st), E = C.endings[st.ending];
+  trackOnce("end", "lopp-" + st.ending, "Lõpp: " + E[0]); save();
+  const imp = st.choices.map(c => ({ ...c, w: Math.abs(c.r) + Math.abs(c.s) * 3 + Math.abs(c.m) * 3 })).sort((a, b) => b.w - a.w).slice(0, 3).sort((a, b) => a.day - b.day);
+  const gaveUp = st.choices.filter(c => c.r === 0 && c.s > 0).length;
+  const deferred = st.next.filter(x => x.amt < 0).length + st.future.length + st.sched.filter(x => /viivis/i.test(x.label)).length;
+  const cal = Array.from({ length: 30 }, (_, i) => { const h = st.hist.find(x => x.day === i + 1); return `<span class="${h ? "h" : ""}" style="${h ? `--s:${h.s}` : ""}" title="${KL.shortDate(i + 1)}${h ? `: stress ${h.s}` : ""}">${i + 1}</span>`; }).join("");
+  const share = `Elasin kuu ${C.ess}. Tulemus: ${E[0]}${/[!.]$/.test(E[0]) ? "" : "."} Kontol jäi ${KL.fmt(st.money)} €, stress ${st.s}/100. Proovi ise: „Saad hakkama?“`;
+  scr.innerHTML = `<div class="body pad end frame">
+    <p class="kick">${esc(C.name)} · kuu kokkuvõte</p>
+    <h1 tabindex="-1" data-focus>${esc(E[0])}</h1>
+    <p class="lede">${esc(E[1])}</p>
+    <p class="big ${st.money < 0 ? "neg" : ""}">${KL.fmt(st.money)} €</p>
+    <table class="tbl"><tr><td>Algsaldo</td><td class="n">${KL.fmt(st.start ?? C.start.money)} €</td></tr><tr><td>Tulud kuu jooksul</td><td class="n">${eur(t.inc)}</td></tr><tr><td>Kulud kuu jooksul</td><td class="n">${eur(-t.exp)}</td></tr><tr class="tot"><td>Lõppsaldo</td><td class="n">${KL.fmt(st.money)} €</td></tr><tr><td>Stress</td><td class="n">${C.start.s} → ${st.s}</td></tr><tr><td>${esc(C.m3)}</td><td class="n">${C.start.m} → ${st.m}</td></tr></table>
+    <p class="h2">Veebruari algus</p>
+    <table class="tbl">${C.nextParts(st).map(([l, a]) => `<tr><td>${esc(l)}</td><td class="n">${eur(a)}</td></tr>`).join("")}${st.next.map(x => `<tr><td>${esc(x.label)}</td><td class="n">${eur(x.amt)}</td></tr>`).join("")}<tr class="tot"><td>Järgmine sissetulek</td><td class="n">${KL.fmt(t.nextPay)} €</td></tr>${st.future.map(x => `<tr><td>${esc(x.label)}</td><td class="n">${x.amt == null ? "" : eur(x.amt)}</td></tr>`).join("")}${st.recv.map(x => `<tr><td>${esc(x.label)}</td><td class="n">${eur(x.amt)}</td></tr>`).join("")}</table>
+    <p class="h2">Kolm otsust, mis kuud kõige rohkem kujundasid</p>
+    <ol class="imp">${imp.map(c => `<li><span class="fine">${KL.shortDate(c.day)} · ${esc(c.title)}:</span> ${esc(c.l)}</li>`).join("")}</ol>
+    <p>Sel kuul loobusid ${gaveUp} korral millestki, et raha hoida, ja lükkasid ${deferred} kulu või kohustust edasi. Need ei olnud valed otsused. Need olid otsused, mis olid olemas.</p>
+    <p class="h2">30 päeva stress</p><div class="cal">${cal}</div>
+    <p class="epi" style="margin-top:18px">Üks kuu on läbi. Aga inimese elu ei alga iga kuu uuesti nullist.</p>
+    <p class="h2">Jaga sotsiaalmeedias</p>
+    <div class="fmt" role="group" aria-label="Pildi formaat"><button class="on" data-f="story">Lugu 9:16</button><button data-f="post">Postitus 4:5</button></div>
+    <img id="shot" class="shot" alt="Jagatav pilt: ${esc(E[0])}, kontol ${KL.fmt(st.money)} €">
+    <button class="btn shbtn igb" id="ig">Jaga Instagrami loosse</button>
+    <button class="btn shbtn ghost2" id="share">Jaga mujale (pilt ja link)</button>
+    <div class="soc"><a id="fb" target="_blank" rel="noopener">Facebook</a><a id="wa" target="_blank" rel="noopener">WhatsApp</a><a id="xx" target="_blank" rel="noopener">X</a><button id="cp">Kopeeri tekst ja link</button></div>
+    <p class="fine" id="shmsg">Instagrami loo nupp annab pildi telefoni jagamismenüüsse, kust vali Instagram ja „Lugu“. Mängu link kopeeritakse samal ajal, et saaksid selle loos lisada kleebisega „Link“.</p>
+    <p class="fine priv">Mäng ei kasuta küpsiseid ega kogu isikuandmeid. Mängu seis salvestub ainult sinu telefoni. Loendame anonüümselt, mitu mängu alustati ja lõpetati.</p>
+    <p class="card">${esc(share)}<br>${GAME_URL}</p>
+    <div class="stack"><button class="btn ghost" id="bk">Vaata pangakontot</button><button class="btn ghost" id="again">Proovi uuesti</button><button class="btn ghost" id="hm">Avalehele</button></div>
+    <p class="fine">Marina ja Tiina lood tulevad peagi.</p>
+  </div>`;
+  let fmt = "story";
+  const full = `${share}\n${GAME_URL}`;
+  const enc = encodeURIComponent;
+  document.getElementById("fb").href = `https://www.facebook.com/sharer/sharer.php?u=${enc(GAME_URL)}`;
+  document.getElementById("wa").href = `https://wa.me/?text=${enc(full)}`;
+  document.getElementById("xx").href = `https://twitter.com/intent/tweet?text=${enc(share)}&url=${enc(GAME_URL)}`;
+  const msg = t => { document.getElementById("shmsg").textContent = t; };
+  const copy = async () => { try { await navigator.clipboard.writeText(full); msg("Tekst ja link on kopeeritud. Kleebi need postitusse."); return true; } catch (_) { msg("Kopeerimine ei õnnestunud. Vali allolev tekst ja kopeeri käsitsi."); return false; } };
+  drawShare(E, fmt);
+  scr.querySelectorAll(".fmt button").forEach(b => b.onclick = () => { fmt = b.dataset.f; scr.querySelectorAll(".fmt button").forEach(x => x.classList.toggle("on", x === b)); drawShare(E, fmt); });
+  document.getElementById("cp").onclick = () => { track("jaga-kopeeri"); copy(); };
+  ["fb", "wa", "xx"].forEach(id => document.getElementById(id).addEventListener("click", () => track("jaga-" + id)));
+  // Instagrami lugu: veebist saab pildi anda ainult telefoni jagamismenüü kaudu, kus Instagram pakub „Lugu“.
+  // Link kopeeritakse enne, et selle saaks loos lisada lingikleebisega.
+  document.getElementById("ig").onclick = async () => { track("jaga-instagram");
+    const url = await drawShare(E, "story", false);
+    let copied = false; try { await navigator.clipboard.writeText(GAME_URL); copied = true; } catch (_) {}
+    try {
+      const blob = await (await fetch(url)).blob();
+      const file = new File([blob], "saad-hakkama-lugu.png", { type: "image/png" });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        await navigator.share({ files: [file] });
+        msg(copied ? "Vali jagamismenüüst Instagram ja siis „Lugu“. Mängu link on kopeeritud: lisa see loos kleebisega „Link“." : "Vali jagamismenüüst Instagram ja siis „Lugu“.");
+        return;
+      }
+    } catch (e) { if (e && e.name === "AbortError") return; }
+    if (fmt !== "story") { fmt = "story"; scr.querySelectorAll(".fmt button").forEach(x => x.classList.toggle("on", x.dataset.f === "story")); document.getElementById("shot").src = url; }
+    document.getElementById("shot").scrollIntoView({ block: "center", behavior: "smooth" });
+    msg(`See telefon ei lase pilti otse Instagrami saata. Tee nii: 1) hoia pildil sõrme ja salvesta see, 2) ava Instagram ja lisa pilt loosse, 3) lisa kleebis „Link“${copied ? " ja kleebi sinna mängu link, mis on juba kopeeritud" : " mängu lingiga"}.`);
+  };
+  document.getElementById("share").onclick = async () => { track("jaga-muu");
+    try {
+      const blob = await (await fetch(document.getElementById("shot").src)).blob();
+      const file = new File([blob], "saad-hakkama.png", { type: "image/png" });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], text: full }); return; }
+      if (navigator.share) { await navigator.share({ text: share, url: GAME_URL }); return; }
+    } catch (e) { if (e && e.name === "AbortError") return; }
+    await copy();
+  };
+  document.getElementById("bk").onclick = () => { view = "bank"; render(); scr.querySelector(".body").insertAdjacentHTML("beforeend", `<div class="pad"><button class="btn" id="bb">Tagasi kokkuvõttesse</button></div>`); document.getElementById("bb").onclick = () => go("end"); };
+  document.getElementById("again").onclick = () => { clearSave(); st = null; go("intro"); };
+  document.getElementById("hm").onclick = () => { clearSave(); st = null; go("home"); };
+}
+const loadImg = src => new Promise(r => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = src; });
+function rr(x, X, Y, W, H, R) { x.beginPath(); x.moveTo(X + R, Y); x.arcTo(X + W, Y, X + W, Y + H, R); x.arcTo(X + W, Y + H, X, Y + H, R); x.arcTo(X, Y + H, X, Y, R); x.arcTo(X, Y, X + W, Y, R); x.closePath(); }
+// Jagamispilt näeb välja nagu Jaagupi lukustuskuva kuu viimasel päeval
+async function drawShare(E, fmt, show) {
+  const W = 1080, H = fmt === "post" ? 1350 : 1920;
+  const cv = document.createElement("canvas"); cv.width = W; cv.height = H;
+  const x = cv.getContext("2d");
+  try { await document.fonts.ready; } catch (e) {}
+  const SYS = '-apple-system, "Segoe UI", Roboto, Arial, sans-serif';
+  const wall = await loadImg("data:image/svg+xml;charset=utf-8," + encodeURIComponent(WALL.replace("<svg ", '<svg width="390" height="844" ')));
+  if (wall) { const sc = Math.max(W / 390, H / 844); x.drawImage(wall, (W - 390 * sc) / 2, (H - 844 * sc) / 2, 390 * sc, 844 * sc); } else { x.fillStyle = "#16233A"; x.fillRect(0, 0, W, H); }
+  const k = fmt === "post" ? 0.78 : 1;
+  let y = 120 * k;
+  x.fillStyle = "rgba(255,255,255,.85)"; x.textAlign = "center"; x.font = `600 ${40 * k}px ${SYS}`; x.fillText("esmaspäev, 8. veebruar", W / 2, y + 40 * k);
+  x.fillStyle = "#fff"; x.font = `700 ${230 * k}px ${SYS}`; x.fillText("21:47", W / 2, y + 260 * k); x.textAlign = "left";
+  y += 330 * k;
+  const pad = 60, cw = W - pad * 2;
+  const card = (h, draw) => { x.fillStyle = "rgba(245,245,247,.92)"; rr(x, pad, y, cw, h, 44 * k); x.fill(); draw(y); y += h + 22 * k; };
+  const head = (Y, app, when) => { x.fillStyle = "#555"; x.font = `600 ${30 * k}px ${SYS}`; x.fillText(app, pad + 40, Y + 58 * k); x.fillStyle = "#888"; x.textAlign = "right"; x.fillText(when, pad + cw - 40, Y + 58 * k); x.textAlign = "left"; };
+  card(250 * k, Y => { head(Y, "Saad hakkama? · kuu tulemus", "nüüd"); x.fillStyle = "#111"; x.font = `700 ${62 * k}px ${SYS}`; wrapT(x, E[0], pad + 40, Y + 135 * k, cw - 80, 68 * k); x.font = `400 ${34 * k}px ${SYS}`; x.fillStyle = "#333"; x.fillText(`Elasin kuu ${C.ess}.`, pad + 40, Y + 215 * k); });
+  card(170 * k, Y => { head(Y, "Pank", "täna"); x.fillStyle = "#111"; x.font = `500 ${40 * k}px ${SYS}`; x.fillText("Kontol jäi", pad + 40, Y + 125 * k); x.textAlign = "right"; x.font = `700 ${56 * k}px ${SYS}`; x.fillStyle = st.money < 0 ? "#C4372B" : "#111"; x.fillText(`${KL.fmt(st.money)} €`, pad + cw - 40, Y + 128 * k); x.textAlign = "left"; });
+  card(170 * k, Y => { const e = Math.max(0, 100 - st.s); head(Y, "Aku", "täna"); x.fillStyle = "#111"; x.font = `500 ${40 * k}px ${SYS}`; x.fillText(`Jõudu alles ${e}% · õpingud ${st.m}/100`, pad + 40, Y + 125 * k); });
+  const mk = (st.mk || []).find(m => /\d/.test(m.t)) || (st.mk || [])[0];
+  if (mk) {
+    const face = await loadImg(MMFACE);
+    const sent = mk.t.split(/(?<=[.!?])\s+(?=[A-ZÕÄÖÜŠŽ])/)[0];
+    const t = sent.length > 120 ? sent.slice(0, 117) + "…" : sent;
+    x.font = `400 ${36 * k}px ${SYS}`;
+    const lines = Math.ceil(x.measureText(t).width / (cw - 200));
+    card((150 + lines * 44) * k, Y => {
+      if (face) { x.save(); x.beginPath(); x.arc(pad + 80, Y + 80 * k, 44 * k, 0, Math.PI * 2); x.clip(); x.drawImage(face, pad + 36, Y + 36 * k, 88 * k, 88 * k); x.restore(); }
+      x.fillStyle = "#111"; x.font = `700 ${36 * k}px ${SYS}`; x.fillText("Markus Meier", pad + 145, Y + 72 * k);
+      x.fillStyle = "#888"; x.font = `600 ${28 * k}px ${SYS}`; x.fillText("Sõnumid", pad + 145, Y + 110 * k);
+      x.fillStyle = "#222"; x.font = `400 ${36 * k}px ${SYS}`; wrapT(x, t, pad + 145, Y + 160 * k, cw - 190, 44 * k);
+    });
+  }
+  x.textAlign = "center"; x.fillStyle = "#fff";
+  x.font = `600 ${fmt === "post" ? 88 : 110}px Newsreader, Georgia, serif`; x.fillText("Saad hakkama?", W / 2, H - (fmt === "post" ? 120 : 200));
+  x.font = `600 ${fmt === "post" ? 34 : 40}px ${SYS}`; x.fillStyle = "rgba(255,255,255,.85)"; x.fillText("Proovi ise, kas sina tuleksid kuu lõpuni toime", W / 2, H - (fmt === "post" ? 60 : 120));
+  x.textAlign = "left";
+  const url = cv.toDataURL("image/png");
+  if (show !== false) { const img = document.getElementById("shot"); if (img) img.src = url; }
+  return url;
+}
+function wrapT(x, t, X, Y, W, L) { let line = "", y = Y; t.split(" ").forEach(w => { const s = line ? line + " " + w : w; if (x.measureText(s).width > W && line) { x.fillText(line, X, y); line = w; y += L; } else line = s; }); x.fillText(line, X, y); }
+
+window.__phone = { get st() { return st; }, get view() { return view; } };
+render();
+}
+
+</script>
+</body>
+</html>
